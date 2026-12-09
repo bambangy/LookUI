@@ -5,16 +5,18 @@
 
 // --- Keyframes ---
 
+// Per-step timing-function: a quick snap up to the overshoot, then a soft
+// settle - one curve stretched across every stop flattens the bounce out.
 @keyframes lk-toast-in-top {
-  0%   { opacity: 0; transform: translateY(-1.5rem) scale(0.88); }
-  55%  { opacity: 1; transform: translateY(0.2rem)  scale(1.02); }
-  100% { opacity: 1; transform: translateY(0)       scale(1); }
+  0%   { opacity: 0; transform: translateY(-1.75rem) scale(0.85); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+  50%  { opacity: 1; transform: translateY(0.35rem)  scale(1.04); animation-timing-function: var(--lk-easing-in-out); }
+  100% { opacity: 1; transform: translateY(0)        scale(1); }
 }
 
 @keyframes lk-toast-in-bottom {
-  0%   { opacity: 0; transform: translateY(1.5rem) scale(0.88); }
-  55%  { opacity: 1; transform: translateY(-0.2rem) scale(1.02); }
-  100% { opacity: 1; transform: translateY(0)       scale(1); }
+  0%   { opacity: 0; transform: translateY(1.75rem) scale(0.85); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+  50%  { opacity: 1; transform: translateY(-0.35rem) scale(1.04); animation-timing-function: var(--lk-easing-in-out); }
+  100% { opacity: 1; transform: translateY(0)        scale(1); }
 }
 
 // Attention shake for negative toasts

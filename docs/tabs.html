@@ -4,6 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LookUI — Tabs</title>
+  <meta name="description" content="lkTabs(el, opts) — tab list from options or &lt;ul&gt; markup; panels from text, HTML, a template or a URL" />
+  <link rel="canonical" href="https://bambangy.github.io/LookUI/docs/tabs.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LookUI" />
+  <meta property="og:title" content="LookUI — Tabs" />
+  <meta property="og:description" content="lkTabs(el, opts) — tab list from options or &lt;ul&gt; markup; panels from text, HTML, a template or a URL" />
+  <meta property="og:url" content="https://bambangy.github.io/LookUI/docs/tabs.html" />
+  <meta property="og:image" content="https://bambangy.github.io/LookUI/images/lookui.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LookUI — Tabs" />
+  <meta name="twitter:description" content="lkTabs(el, opts) — tab list from options or &lt;ul&gt; markup; panels from text, HTML, a template or a URL" />
   <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png" />
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png" />
@@ -16,6 +27,35 @@
     .demo-variants { display: grid; gap: var(--lk-space-6); }
     .demo-vertical { min-height: 12rem; }
     .demo-counter { font-family: var(--lk-font-mono, monospace); font-size: var(--lk-text-sm); color: var(--lk-text-muted); }
+
+    /* Custom lkTabs anchors (opts.anchors) demo - a floating icon nav bar */
+    .demo-anchor-nav {
+      display: flex;
+      justify-content: center;
+      gap: var(--lk-space-2);
+      margin-top: var(--lk-space-5);
+      padding: var(--lk-space-2);
+      background: var(--lk-bg);
+      border: var(--lk-border-width) solid var(--lk-border);
+      border-radius: var(--lk-radius-full);
+      box-shadow: var(--lk-shadow-md);
+      width: fit-content;
+    }
+    .demo-anchor-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      border: 0;
+      border-radius: var(--lk-radius-full);
+      background: transparent;
+      color: var(--lk-text-muted);
+      cursor: pointer;
+      transition: background-color var(--lk-duration-fast) var(--lk-easing-default), color var(--lk-duration-fast) var(--lk-easing-default);
+    }
+    .demo-anchor-btn:hover { background: var(--lk-bg-subtle); }
+    .demo-anchor-btn.lk-tabs__anchor--active { background: var(--lk-primary); color: var(--lk-primary-contrast); }
   </style>
 </head>
 <body>
@@ -95,6 +135,20 @@
         <div><p class="demo-sub">vertical pill</p><div id="vv-pill" class="demo-vertical"></div></div>
         <div><p class="demo-sub">vertical box</p><div id="vv-box" class="demo-vertical"></div></div>
       </div>
+    </div>
+  </section>
+
+  <section class="demo-section">
+    <p class="demo-section__title">Custom anchors — floating icon nav bar</p>
+    <p class="demo-sub">
+      <code>hideTabs: true</code> hides the generated tab list (still in the DOM, still keyboard/screen-reader
+      operable); <code>anchors</code> wires up your own elements — anywhere on the page — to drive selection
+      instead, matched to tabs by <code>data-tab</code> or document order. Nothing about the anchors themselves
+      (markup, position, styling) is touched beyond a click handler and <code>.lk-tabs__anchor--active</code> /
+      <code>aria-current</code>.
+    </p>
+    <div id="demo-anchors" style="position: relative; min-height: 10rem; max-width: 30rem; margin: 0 auto;">
+      <div id="demo-anchor-nav" class="demo-anchor-nav"></div>
     </div>
   </section>
 
@@ -215,6 +269,23 @@ tabs.destroy();</pre>
   Look.lkTabs('#vv-line', { tabs: sample(), orientation: 'vertical' });
   Look.lkTabs('#vv-pill', { tabs: sample(), orientation: 'vertical', variant: 'pill' });
   Look.lkTabs('#vv-box', { tabs: sample(), orientation: 'vertical', variant: 'box' });
+
+  // Custom anchors - floating icon nav bar drives selection, generated tab list is hidden
+  const anchorNav = document.getElementById('demo-anchor-nav');
+  anchorNav.innerHTML = [
+    ['home', 'home'], ['insight', 'dashboard'], ['assistant', 'chat'], ['activity', 'clock'], ['profile', 'user'],
+  ].map(([name, icon]) => `<button type="button" class="demo-anchor-btn" data-tab="${name}" aria-label="${name}"><span class="lk-icon lk-icon--${icon}" aria-hidden="true"></span></button>`).join('');
+  Look.lkTabs('#demo-anchors', {
+    hideTabs: true,
+    anchors: anchorNav.querySelectorAll('.demo-anchor-btn'),
+    tabs: [
+      { name: 'home', title: 'Home', content: 'Home panel.' },
+      { name: 'insight', title: 'Insight', content: 'Insight panel.' },
+      { name: 'assistant', title: 'AI Assistant', content: 'Assistant panel.' },
+      { name: 'activity', title: 'Activity', content: 'Activity panel.' },
+      { name: 'profile', title: 'Profile', content: 'Profile panel.' },
+    ],
+  });
 
   // 4 — render modes
   function counted(label) {
@@ -357,6 +428,29 @@ LookDocs.render('#api', {
     },
     { name: 'fill', type: 'boolean', default: 'false', description: 'Horizontal tabs share the full width equally.' },
     { name: 'dense', type: 'boolean', default: 'false', description: 'Compact tabs and panel padding.' },
+    { name: 'hideTabs', type: 'boolean', default: 'false', description: 'Visually hide the generated tab list (`.lk-sr-only` — still in the DOM, still keyboard/screen-reader operable). Pair with `anchors` to replace the visible trigger UI entirely with your own markup, e.g. a floating icon nav bar.' },
+    {
+      name: 'anchors', type: 'string | Element | Element[] | NodeList', default: '—',
+      description: 'Custom elements anywhere on the page that drive tab selection exactly like the built-in list - a CSS selector, a single element, or a collection. Matched to tabs by document order, or explicitly via `data-tab="name"` (or an index) on the element. Each gets a click handler plus `.lk-tabs__anchor--active` / `aria-current` toggled on selection - nothing else about them (markup, position, styling) is touched, so they can live in a completely different part of the page (or DOM tree) than the panels.',
+      examples: [{ title: 'A floating bottom icon nav as the real tab triggers', run: true, code: `
+        const nav = document.createElement('div');
+        nav.className = 'demo-anchor-nav';
+        nav.innerHTML = [
+          ['home', 'home'], ['insight', 'dashboard'], ['assistant', 'chat'], ['activity', 'clock'], ['profile', 'user'],
+        ].map(([name, icon]) => \`<button type="button" class="demo-anchor-btn" data-tab="\${name}"><span class="lk-icon lk-icon--\${icon}" aria-hidden="true"></span></button>\`).join('');
+        container.appendChild(nav);
+        Look.lkTabs(container, {
+          hideTabs: true,
+          anchors: nav.querySelectorAll('.demo-anchor-btn'),
+          tabs: [
+            { name: 'home', title: 'Home', content: 'Home panel.' },
+            { name: 'insight', title: 'Insight', content: 'Insight panel.' },
+            { name: 'assistant', title: 'AI Assistant', content: 'Assistant panel.' },
+            { name: 'activity', title: 'Activity', content: 'Activity panel.' },
+            { name: 'profile', title: 'Profile', content: 'Profile panel.' },
+          ],
+        });` }],
+    },
     { name: 'loadingText', type: 'string | Node | Function', default: "'Loading…'", description: 'Content beside the default spinner while a panel loads; a Node (or function returning one) replaces the whole status row.' },
     { name: 'beforeChange', type: 'Function', default: '—', description: '`(next, { prev, source, component }) => boolean` — return `false` to stay on the current tab. `next` / `ctx.prev` are tab descriptors (`{ name, index, title, el, panel, disabled }`).' },
     { name: 'onChange', type: 'Function', default: '—', description: '`(name, { source, component, prev, tab })` after the user or `select()` changed the tab. `prev` is the previous tab name; `source` is `\'click\' | \'key\' | \'api\' | \'disable\'`. Changed in 0.3.0 (was `(name, prevName, tab)`).' },

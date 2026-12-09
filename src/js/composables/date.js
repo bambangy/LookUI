@@ -808,6 +808,9 @@ export function lkDate(targetOrOpts, maybeOpts) {
     secondSelect.hidden = !options.seconds;
     secondSep.hidden = !options.seconds;
     ampmRow.hidden = options.timeFormat !== '12';
+    // No AM/PM toggle to anchor to the row's end - center the selects instead
+    // of leaving the space it would have filled empty.
+    timeRow.classList.toggle('lk-date__time--centered', ampmRow.hidden);
   }
 
   function draftValue() {

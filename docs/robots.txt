@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bambangy.github.io/LookUI/docs/sitemap.xml

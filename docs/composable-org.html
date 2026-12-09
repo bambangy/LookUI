@@ -4,6 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LookUI — Composable Org</title>
+  <meta name="description" content="Look.lkOrg(target, opts) — an organization chart: CEO &rarr; managers &rarr; reports, drawn as connected boxes, with CRUD, drag-and-drop re-parenting and a…" />
+  <link rel="canonical" href="https://bambangy.github.io/LookUI/docs/composable-org.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LookUI" />
+  <meta property="og:title" content="LookUI — Composable Org" />
+  <meta property="og:description" content="Look.lkOrg(target, opts) — an organization chart: CEO &rarr; managers &rarr; reports, drawn as connected boxes, with CRUD, drag-and-drop re-parenting and a…" />
+  <meta property="og:url" content="https://bambangy.github.io/LookUI/docs/composable-org.html" />
+  <meta property="og:image" content="https://bambangy.github.io/LookUI/images/lookui.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LookUI — Composable Org" />
+  <meta name="twitter:description" content="Look.lkOrg(target, opts) — an organization chart: CEO &rarr; managers &rarr; reports, drawn as connected boxes, with CRUD, drag-and-drop re-parenting and a…" />
   <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png" />
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png" />
@@ -95,7 +106,7 @@ LookDocs.render('#api', {
   description: [
     'Builds an organization chart inside an empty `target`: boxes connected by CSS-drawn lines (nested flexbox + `::before`/`::after`, no SVG, no layout engine — flexbox centers children under their parent for free). The whole chart sits in a scrollable container so wide/deep charts do not blow out the page.',
     '**The data model is a real linked tree.** Every loaded node is kept alive for the chart\'s lifetime as `{ id, parent, head, tail, prev, next, childCount, data }` — a node\'s children form their own doubly-linked list (`head`/`tail` bound it, each child\'s `prev`/`next` link to its siblings), not an array. Walking children is `for (let c = node.head; c; c = c.next)`, and `org.get(id)` hands you the live record, so `org.get(\'ceo\').head.next.data.title` works directly. Structural changes (`add`/`remove`/`move`, and dragging) relink these pointers in place rather than splicing an array.',
-    'Input stays ergonomic: a nested `items` array (or a single root object) with children under `childrenField`, or a flat array / [lkDataSource](datasource.html) + `parentField` (nested the same way [lkTree](composable-tree.html) does). `idField`/`titleField`/`subtitleField`/`imageField` map your record shape onto the card; `render(node, ctx)` replaces the card body entirely (a `Node` or plain text — never raw HTML).',
+    'Input stays ergonomic: a nested `items` array (or a single root object) with children under `childrenField`, or a flat array / [lkDataSource](datasource.html) + `parentField` (nested the same way [lkTree](composable-tree.html) does). `idField`/`titleField`/`subtitleField`/`imageField`/`colorField` map your record shape onto the card — no `imageField` value falls back to initials drawn from `titleField`, and `colorField` (any CSS color) tints the card\'s left edge and, when it\'s showing initials, the avatar too; `render(node, ctx)` replaces the card body entirely (a `Node` or plain text — never raw HTML).',
     '**Three modes.** Interactive (default): hover/focus a card for add-report / edit / delete actions, opening a small built-in title/subtitle form (or your own `editor` function). Drag-and-drop: one [lkSortable](sortable.html) per sibling row, all sharing one group, so dragging a card into another row re-parents it and dragging it within a row reorders it — cycles (dropping a manager onto their own report) are rejected automatically. `readOnly: true` removes every CRUD affordance and skips building the `lkSortable` instances entirely, but expand/collapse and `select()` still work (they are navigation, not data changes).',
     '**One guard path for every structural change.** A drag and a programmatic `move()` both end up calling the exact same internal relink + `beforeMove`/`onMove` — so a `beforeMove` veto reverts a drag visually exactly the way it blocks an API call.',
   ],
@@ -112,7 +123,8 @@ LookDocs.render('#api', {
     { name: 'idField', type: 'string', default: "'id'", description: 'Field used as a stable identity; auto-generated when missing/duplicated.' },
     { name: 'titleField', type: 'string', default: "'title'", description: 'Field rendered as the card\'s main line.' },
     { name: 'subtitleField', type: 'string', default: "'subtitle'", description: 'Field rendered under the title.' },
-    { name: 'imageField', type: 'string', default: "'image'", description: 'Field with an avatar image URL (falls back to a user icon).' },
+    { name: 'imageField', type: 'string', default: "'image'", description: 'Field with an avatar image URL; when absent the avatar shows initials from `titleField` (falls back further to a user icon if there\'s no title either).' },
+    { name: 'colorField', type: 'string', default: "'color'", description: 'Field with a per-node accent (any CSS color) — tints the card\'s left edge and, when there\'s no photo, the initials avatar.' },
     { name: 'render', type: 'Function', default: '—', description: '`(node, { component, expanded, selected }) => Node | text` replaces the default card body.' },
     { name: 'readOnly', type: 'boolean', default: 'false', description: 'No add/edit/delete, no drag — expand/collapse and `select()` still work.' },
     { name: 'dragDrop', type: 'boolean', default: 'true', description: 'Set `false` to keep the CRUD actions but skip building the `lkSortable` instances (forced `false` when `readOnly`).' },
@@ -207,15 +219,15 @@ LookDocs.render('#api', {
 (function () {
   function sampleItems() {
     return [
-      { id: 'ceo', title: 'Jane Doe', subtitle: 'CEO', children: [
-        { id: 'vp-eng', title: 'Sam Lee', subtitle: 'VP Engineering', children: [
+      { id: 'ceo', title: 'Jane Doe', subtitle: 'CEO', color: 'var(--lk-primary)', children: [
+        { id: 'vp-eng', title: 'Sam Lee', subtitle: 'VP Engineering', color: 'var(--lk-info)', children: [
           { id: 'eng1', title: 'Ann Cole', subtitle: 'Senior Engineer' },
           { id: 'eng2', title: 'Bo Reyes', subtitle: 'Engineer' },
         ] },
-        { id: 'vp-sales', title: 'Kim Park', subtitle: 'VP Sales', children: [
+        { id: 'vp-sales', title: 'Kim Park', subtitle: 'VP Sales', color: 'var(--lk-positive)', children: [
           { id: 'sales1', title: 'Cy Nguyen', subtitle: 'Sales Rep' },
         ] },
-        { id: 'vp-ops', title: 'Rae Morgan', subtitle: 'VP Operations' },
+        { id: 'vp-ops', title: 'Rae Morgan', subtitle: 'VP Operations', color: 'var(--lk-warning)' },
       ] },
     ];
   }

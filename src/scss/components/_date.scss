@@ -204,6 +204,10 @@
   border-top: var(--lk-border-width) solid var(--lk-border);
 
   &[hidden] { display: none; }
+
+  // No AM/PM toggle (24h format): nothing to anchor to the end, so center
+  // the clock icon + selects instead of leaving that space empty.
+  &--centered { justify-content: center; }
 }
 
 .lk-date__time-icon {

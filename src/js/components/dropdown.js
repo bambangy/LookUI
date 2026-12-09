@@ -1050,6 +1050,16 @@ export function lkDropdown(el, opts = {}) {
       applyFilter(searchQuery);
       renderList(false);
     }
+    // Pre-measure while still hidden so the panel lands in place before it
+    // is revealed - without this it paints at its unset fixed-position
+    // default (viewport top-left) for a frame before positionPanel() runs.
+    if (layer.hidden) {
+      layer.hidden = false;
+      panel.style.visibility = 'hidden';
+      positionPanel();
+      panel.style.visibility = '';
+      layer.hidden = true;
+    }
     presence.show();
     window.addEventListener('resize', requestPositionUpdate);
     window.addEventListener('scroll', requestPositionUpdate, positionListenerOpts);

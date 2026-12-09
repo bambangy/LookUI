@@ -1,39 +1,78 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Bambang Yudhotomo — LookUI
-// Collapse — slide a block open/closed (animates to the content's real height).
-//   .lk-collapse[.lk-collapse--open] > .lk-collapse__inner > content
-// Used by lkCard (accordion header) and lkUpload (file list). Hidden content is
-// visibility:hidden so it leaves the tab order once the slide finishes.
+// Collapse — slide a block open/closed (animates to the content's real height,
+// or width with --horizontal).
+//   .lk-collapse[.lk-collapse--open][.lk-collapse--horizontal] > .lk-collapse__inner > content
+// Used by lkCard (accordion header, incl. lkAccordion's horizontal orientation)
+// and lkUpload (file list). Hidden content is visibility:hidden so it leaves
+// the tab order once the slide finishes.
 
 .lk-collapse {
+  --lk-collapse-slide-duration: var(--lk-duration-slow);
+  --lk-collapse-fade-duration: var(--lk-duration-base);
+
   display: grid;
-  grid-template-rows: 0fr;
   visibility: hidden;
   opacity: 0;
-  transition:
-    grid-template-rows var(--lk-duration-slow) var(--lk-easing-in-out),
-    opacity var(--lk-duration-base) var(--lk-easing-out),
-    visibility 0s linear var(--lk-duration-slow);
-
-  &--open {
-    grid-template-rows: 1fr;
-    visibility: visible;
-    opacity: 1;
-    transition:
-      grid-template-rows var(--lk-duration-slow) var(--lk-easing-in-out),
-      opacity var(--lk-duration-base) var(--lk-easing-out),
-      visibility 0s;
-  }
 
   &__inner {
     min-height: 0;
+    min-width: 0;
     overflow: hidden;
+  }
+
+  &:not(.lk-collapse--horizontal) {
+    grid-template-rows: 0fr;
+    transition:
+      grid-template-rows var(--lk-collapse-slide-duration) var(--lk-easing-in-out),
+      opacity var(--lk-collapse-fade-duration) var(--lk-easing-out),
+      visibility 0s linear var(--lk-collapse-slide-duration);
+
+    &.lk-collapse--open {
+      grid-template-rows: 1fr;
+      transition:
+        grid-template-rows var(--lk-collapse-slide-duration) var(--lk-easing-in-out),
+        opacity var(--lk-collapse-fade-duration) var(--lk-easing-out),
+        visibility 0s;
+    }
+  }
+
+  // Width-based slide for a horizontal accordion: panels widen sideways
+  // instead of growing taller.
+  &--horizontal {
+    grid-template-columns: 0fr;
+    height: 100%;
+    transition:
+      grid-template-columns var(--lk-collapse-slide-duration) var(--lk-easing-in-out),
+      opacity var(--lk-collapse-fade-duration) var(--lk-easing-out),
+      visibility 0s linear var(--lk-collapse-slide-duration);
+
+    &.lk-collapse--open {
+      grid-template-columns: 1fr;
+      transition:
+        grid-template-columns var(--lk-collapse-slide-duration) var(--lk-easing-in-out),
+        opacity var(--lk-collapse-fade-duration) var(--lk-easing-out),
+        visibility 0s;
+    }
+
+    > .lk-collapse__inner {
+      height: 100%;
+    }
+  }
+
+  &--open {
+    visibility: visible;
+    opacity: 1;
   }
 }
 
+// Reduced motion drops the duration to a quick, parallax-free slide instead of
+// cutting the transition entirely - a cut to 0 still reads as a blink (content
+// hides/shows with no visible motion at all), which is what reduced motion
+// asks to avoid. Local vars so this doesn't touch the shared duration tokens.
 @media (prefers-reduced-motion: reduce) {
-  .lk-collapse,
-  .lk-collapse--open {
-    transition: none;
+  .lk-collapse {
+    --lk-collapse-slide-duration: 120ms;
+    --lk-collapse-fade-duration: 100ms;
   }
 }

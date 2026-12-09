@@ -97,6 +97,30 @@
 
 .api-section { margin-bottom: var(--lk-space-8); }
 
+.api-group__title {
+  margin: var(--lk-space-6) 0 var(--lk-space-2);
+  font-size: var(--lk-text-xs);
+  font-weight: var(--lk-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lk-primary);
+  scroll-margin-top: var(--lk-space-9);
+}
+
+.api-group__title:first-child { margin-top: 0; }
+
+.api-toc__subheading {
+  margin-top: var(--lk-space-2);
+  font-size: var(--lk-text-xs);
+  font-weight: var(--lk-weight-semibold);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--lk-text-muted);
+}
+
+.api-toc__subheading a { color: inherit; text-decoration: none; }
+.api-toc__subheading:first-child { margin-top: 0; }
+
 .api-section__title {
   position: sticky;
   top: 0;

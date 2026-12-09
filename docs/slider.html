@@ -4,6 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LookUI — Slider</title>
+  <meta name="description" content="lkSlider(el, opts) — drag-to-set-value range control" />
+  <link rel="canonical" href="https://bambangy.github.io/LookUI/docs/slider.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LookUI" />
+  <meta property="og:title" content="LookUI — Slider" />
+  <meta property="og:description" content="lkSlider(el, opts) — drag-to-set-value range control" />
+  <meta property="og:url" content="https://bambangy.github.io/LookUI/docs/slider.html" />
+  <meta property="og:image" content="https://bambangy.github.io/LookUI/images/lookui.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LookUI — Slider" />
+  <meta name="twitter:description" content="lkSlider(el, opts) — drag-to-set-value range control" />
   <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png" />
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png" />
@@ -65,6 +76,16 @@
           <div class="lk-slider__track">
             <div class="lk-slider__fill"></div>
             <div class="lk-slider__thumb"></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="demo-sub">Fader style — <code>thickness</code> + <code>thumbShape: 'stick'</code></p>
+        <div id="demo-slider5" class="lk-slider lk-slider--accent" aria-label="Fader">
+          <div class="lk-slider__track">
+            <div class="lk-slider__fill"></div>
+            <div class="lk-slider__thumb"><span class="lk-slider__label"></span></div>
           </div>
         </div>
       </div>
@@ -198,6 +219,22 @@ LookDocs.render('#api', {
         { title: 'step: 10', run: true, code: `Look.lkSlider(makeSlider(container), { step: 10, value: 40, onChange: (v) => log(v) });` },
         { title: 'step: 0.05 (0 … 1)', run: true, code: `Look.lkSlider(makeSlider(container, 'lk-slider--positive'), { min: 0, max: 1, step: 0.05, value: 0.5, onChange: (v) => log(v) });` },
         { title: 'step: 25 (four stops)', run: true, code: `Look.lkSlider(makeSlider(container, 'lk-slider--negative'), { step: 25, value: 50, onChange: (v) => log(v) });` },
+      ],
+    },
+    {
+      name: 'thickness', type: 'number | string',
+      description: 'Track thickness — a number is px, or pass any CSS length (e.g. `\'0.75rem\'`). The thumb size scales with it. Sets `--lk-slider-thickness` on the root; omit to use the (fatter-than-0.3.x) default track/thumb size, or the smaller `--dense` preset.',
+      examples: [
+        { title: 'thickness: 4 (thin)', run: true, code: `Look.lkSlider(makeSlider(container), { thickness: 4, value: 30, onChange: (v) => log(v) });` },
+        { title: 'thickness: \'1rem\' (chunky)', run: true, code: `Look.lkSlider(makeSlider(container, 'lk-slider--accent'), { thickness: '1rem', value: 70, onChange: (v) => log(v) });` },
+      ],
+    },
+    {
+      name: 'thumbShape', type: "'circle' | 'stick'", default: "'circle'",
+      description: '`\'stick\'` draws the thumb as a narrow vertical bar/grip instead of a circle — reads like a mixer-fader handle.',
+      examples: [
+        { title: "thumbShape: 'stick'", run: true, code: `Look.lkSlider(makeSlider(container), { thumbShape: 'stick', value: 60, onChange: (v) => log(v) });` },
+        { title: "thumbShape: 'stick', thicker track", run: true, code: `Look.lkSlider(makeSlider(container, 'lk-slider--accent'), { thumbShape: 'stick', thickness: '0.875rem', value: 35, onChange: (v) => log(v) });` },
       ],
     },
   ],
@@ -345,6 +382,7 @@ LookDocs.render('#api', {
   const slider2 = Look.lkSlider('#demo-slider2', { min: 0, max: 100, value: 70, step: 10 });
   Look.lkSlider('#demo-slider3', { min: 0, max: 1, value: 0.3, step: 0.1 });
   Look.lkSlider('#demo-slider4', { value: 60 });
+  Look.lkSlider('#demo-slider5', { thickness: '0.875rem', thumbShape: 'stick', value: 45 });
   out.textContent = 'value = ' + slider.value;
 
   document.getElementById('btn-val').onclick = () => { out.textContent = 'value = ' + slider.value; };

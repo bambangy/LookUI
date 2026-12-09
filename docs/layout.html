@@ -4,6 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LookUI — Layout &amp; Utilities</title>
+  <meta name="description" content="Grid, flex, page shell, spacing, display and responsive helpers" />
+  <link rel="canonical" href="https://bambangy.github.io/LookUI/docs/layout.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LookUI" />
+  <meta property="og:title" content="LookUI — Layout &amp; Utilities" />
+  <meta property="og:description" content="Grid, flex, page shell, spacing, display and responsive helpers" />
+  <meta property="og:url" content="https://bambangy.github.io/LookUI/docs/layout.html" />
+  <meta property="og:image" content="https://bambangy.github.io/LookUI/images/lookui.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LookUI — Layout &amp; Utilities" />
+  <meta name="twitter:description" content="Grid, flex, page shell, spacing, display and responsive helpers" />
   <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png" />
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png" />
@@ -13,6 +24,11 @@
   <style>
     .demo-grid-cell { background: var(--lk-primary); color: var(--lk-primary-contrast); padding: var(--lk-space-3); border-radius: var(--lk-radius); text-align: center; font-size: var(--lk-text-sm); }
     .demo-box { background: var(--lk-bg-subtle); border: 1px dashed var(--lk-border-strong); border-radius: var(--lk-radius); font-size: var(--lk-text-sm); }
+    .quickref-card { display: block; padding: var(--lk-space-4); border: var(--lk-border-width) solid var(--lk-border); border-radius: var(--lk-radius-lg); text-decoration: none; color: inherit; transition: border-color var(--lk-duration-fast) var(--lk-easing-default), box-shadow var(--lk-duration-fast) var(--lk-easing-default); }
+    .quickref-card:hover { border-color: var(--lk-primary); box-shadow: var(--lk-shadow-sm); }
+    .quickref-card__title { font-weight: var(--lk-weight-semibold); margin-bottom: var(--lk-space-1); }
+    .quickref-card__desc { font-size: var(--lk-text-sm); color: var(--lk-text-muted); margin-bottom: var(--lk-space-2); }
+    .quickref-card__sample { font-size: var(--lk-text-xs); }
   </style>
 </head>
 <body>
@@ -26,6 +42,23 @@
 </header>
 
 <main class="demo-container" style="padding: var(--lk-space-9) var(--lk-space-4);">
+
+  <section class="demo-section">
+    <p class="demo-section__title">Quick reference</p>
+    <p class="demo-sub">Jump straight to a functional area — the full reference below (and its sidebar index) is grouped the same way.</p>
+    <div class="lk-grid lk-grid--cols-1 lk-grid--cols-sm-2 lk-grid--cols-lg-5 lk-grid--gap-sm">
+      <a class="quickref-card" href="#api-group-classes-Grid"><div class="quickref-card__title">Grid</div><div class="quickref-card__desc">CSS Grid columns, spans, gaps — responsive per breakpoint.</div><code class="quickref-card__sample">.lk-grid--cols-3</code></a>
+      <a class="quickref-card" href="#api-group-classes-Flex"><div class="quickref-card__title">Flex</div><div class="quickref-card__desc">Flexbox container, direction, wrap, gap, child sizing.</div><code class="quickref-card__sample">.lk-flex--justify-between</code></a>
+      <a class="quickref-card" href="#api-group-classes-Alignment"><div class="quickref-card__title">Alignment</div><div class="quickref-card__desc">Standalone align/justify/self, centering, text align.</div><code class="quickref-card__sample">.lk-items-center</code></a>
+      <a class="quickref-card" href="#api-group-classes-Spacing"><div class="quickref-card__title">Spacing</div><div class="quickref-card__desc">Margin/padding scale, per-side or axis, auto margins.</div><code class="quickref-card__sample">.lk-p-4 / .lk-mx-auto</code></a>
+      <a class="quickref-card" href="#api-group-classes-Display-Visibility"><div class="quickref-card__title">Display &amp; Visibility</div><div class="quickref-card__desc">block/inline/hidden, visibility, sr-only, overflow, disabled.</div><code class="quickref-card__sample">.lk-hidden</code></a>
+      <a class="quickref-card" href="#api-group-classes-Position-Sizing"><div class="quickref-card__title">Position &amp; Sizing</div><div class="quickref-card__desc">relative/absolute/fixed/sticky, full-width/height.</div><code class="quickref-card__sample">.lk-relative</code></a>
+      <a class="quickref-card" href="#api-group-classes-Responsive-Container"><div class="quickref-card__title">Responsive &amp; Container</div><div class="quickref-card__desc">Show/hide per breakpoint, centred max-width container.</div><code class="quickref-card__sample">.lk-hidden-md-up</code></a>
+      <a class="quickref-card" href="#api-group-classes-Page-Shell"><div class="quickref-card__title">Page Shell</div><div class="quickref-card__desc">App shell, sidebar + content layout, content bands.</div><code class="quickref-card__sample">.lk-page / .lk-layout</code></a>
+      <a class="quickref-card" href="#api-group-classes-Content-Patterns"><div class="quickref-card__title">Content Patterns</div><div class="quickref-card__desc">Hero, prose, stat tiles, sidebar nav, page title bar.</div><code class="quickref-card__sample">.lk-hero / .lk-stat</code></a>
+      <a class="quickref-card" href="#api-group-classes-E-commerce-Patterns"><div class="quickref-card__title">E-commerce Patterns</div><div class="quickref-card__desc">Product card, cart line item, order summary box.</div><code class="quickref-card__sample">.lk-product-card</code></a>
+    </div>
+  </section>
 
   <section class="demo-section">
     <p class="demo-section__title">Grid — .lk-grid</p>
@@ -107,16 +140,18 @@ LookDocs.render('#api', {
     '<p class="lk-mt-4 lk-px-2 lk-text-center lk-hidden-sm-down">…</p>',
   ],
   description: [
-    'Layout classes come in three groups: **layout primitives** (`src/scss/layout/`: `.lk-grid`, `.lk-flex`, page shell and page building blocks), **utilities** (`src/scss/utilities/`: spacing, display, position, alignment) and **responsive helpers** (breakpoint-suffixed grid, visibility, container, direction and text alignment).',
-    'Utilities are loaded last in `look.css`, so they override component styles. ' + BP,
+    'A Tailwind-like utility layer that ships with `look.css` — no build step, no PurgeCSS, just class names. It comes from three source groups: **layout primitives** (`src/scss/layout/`: `.lk-grid`, `.lk-flex`, page shell and page building blocks), **utilities** (`src/scss/utilities/`: spacing, display, position, alignment) and **responsive helpers** (breakpoint-suffixed grid, visibility, container, direction and text alignment) — but the reference below (and the index on the left) groups everything by what it *does*: Grid, Flex, Alignment, Spacing, Display & Visibility, Position & Sizing, Responsive & Container, Page Shell, Content Patterns, E-commerce Patterns.',
+    'Utilities are loaded last in `look.css`, so they always win over component styles — safe to drop onto any `.lk-*` component root or child to nudge spacing/alignment without writing custom CSS. ' + BP,
   ],
   notes: [
     'Breakpoints are Sass variables (`$look-bp-sm` … `$look-bp-2xl` in `tokens/_layout.scss`), not CSS custom properties, because `var()` cannot be used in media queries. To change them, edit the variables and rebuild the CSS.',
+    'Every utility is standalone HTML/CSS: it works with no `Look.*` JS call, in a static page, a server-rendered fragment, or inside a framework component — only the component factories under [Component](index.html) need JS.',
   ],
 
   classes: [
     // ---------------- Grid ----------------
     {
+      group: 'Grid',
       name: '.lk-grid',
       description: 'CSS grid container with a `--lk-space-4` (16px) gap. Without a `--cols-N` modifier it is a single column.',
       examples: [live('Grid with default gap', `
@@ -127,6 +162,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Grid',
       name: '.lk-grid--cols-{1-12}',
       description: '`N` equal columns: `grid-template-columns: repeat(N, minmax(0, 1fr))` (the `minmax(0, …)` stops long content from blowing out a column).',
       values: [['1 … 12', 'Number of columns']],
@@ -141,6 +177,7 @@ LookDocs.render('#api', {
       ],
     },
     {
+      group: 'Grid',
       name: '.lk-col-span-{1-12}',
       description: 'Makes a grid child span `N` columns (`grid-column: span N / span N`).',
       examples: [
@@ -154,6 +191,7 @@ LookDocs.render('#api', {
       ],
     },
     {
+      group: 'Grid',
       name: '.lk-grid--gap-{size}',
       description: 'Override the grid gap.',
       values: [['0', 'No gap'], ['sm', '`--lk-space-2` (8px)'], ['(default)', '`--lk-space-4` (16px)'], ['lg', '`--lk-space-6` (24px)']],
@@ -166,6 +204,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Grid',
       name: '.lk-grid--cols-{bp}-{1-12}',
       description: 'Responsive column count applied from breakpoint `bp` upward (mobile first). Combine several to step up. ' + BP,
       values: [['sm', '≥ 480px'], ['md', '≥ 768px'], ['lg', '≥ 1024px'], ['xl', '≥ 1280px']],
@@ -177,6 +216,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Grid',
       name: '.lk-col-span-{bp}-{1-12}',
       description: 'Responsive span from breakpoint `bp` upward (`sm`, `md`, `lg`, `xl`).',
       examples: [live('Full width on mobile, 8/4 split from md', `
@@ -189,6 +229,7 @@ LookDocs.render('#api', {
 
     // ---------------- Flex ----------------
     {
+      group: 'Flex',
       name: '.lk-flex',
       description: '`display: flex`. Add modifiers for direction, wrapping, alignment, gap and child sizing.',
       examples: [live('Toolbar row: title left, actions right', `
@@ -202,6 +243,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Flex',
       name: '.lk-flex--{direction|wrap}',
       description: 'Display, direction and wrapping modifiers.',
       values: [['inline', '`display: inline-flex`'], ['row', '`flex-direction: row`'], ['col', '`flex-direction: column`'], ['wrap', '`flex-wrap: wrap`'], ['nowrap', '`flex-wrap: nowrap`']],
@@ -215,6 +257,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Flex',
       name: '.lk-flex--justify-{value}',
       description: 'Main-axis distribution (`justify-content`).',
       values: [['start', 'flex-start'], ['end', 'flex-end'], ['center', 'center'], ['between', 'space-between'], ['around', 'space-around']],
@@ -229,6 +272,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Flex',
       name: '.lk-flex--align-{value}',
       description: 'Cross-axis alignment (`align-items`).',
       values: [['start', 'flex-start'], ['end', 'flex-end'], ['center', 'center'], ['stretch', 'stretch']],
@@ -242,6 +286,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Flex',
       name: '.lk-flex--gap-{size}',
       description: 'Gap between flex children.',
       values: [['sm', '`--lk-space-2` (8px)'], ['md', '`--lk-space-4` (16px)'], ['lg', '`--lk-space-6` (24px)']],
@@ -254,6 +299,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Flex',
       name: '.lk-flex--{grow|shrink|none}',
       description: 'Child sizing — put on a flex **child**.',
       values: [['grow', '`flex: 1 1 auto` — take remaining space'], ['shrink', '`flex: 0 1 auto` — may shrink, never grow'], ['none', '`flex: none` — fixed size']],
@@ -265,6 +311,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Flex',
       name: '.lk-flex--col-{sm|md}',
       description: 'Responsive stacking: `.lk-flex--col-sm` becomes a column **below 768px**, `.lk-flex--col-md` **below 1024px**; children are stretched to full width when stacked. ' + BP,
       examples: [live('Row on desktop, column on small screens', `
@@ -277,6 +324,7 @@ LookDocs.render('#api', {
 
     // ---------------- Alignment utilities ----------------
     {
+      group: 'Alignment',
       name: '.lk-items-{value} / .lk-justify-{value} / .lk-self-{value}',
       description: 'Standalone alignment utilities for any flex or grid container (and `align-self` for children).',
       values: [
@@ -293,6 +341,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Alignment',
       name: '.lk-center / .lk-center-inline',
       description: 'Shortcut: `display: flex` (or `inline-flex`) with content centred on both axes.',
       examples: [live('Centered empty state', `
@@ -304,6 +353,7 @@ LookDocs.render('#api', {
 
     // ---------------- Spacing ----------------
     {
+      group: 'Spacing',
       name: '.lk-{m|p}{side?}-{size}',
       description: 'Margin (`m`) and padding (`p`) utilities. Sides: none = all, `x` = left+right, `y` = top+bottom, `t`, `r`, `b`, `l`. Sizes map to spacing tokens. Examples: `lk-p-4`, `lk-mx-2`, `lk-mt-6`, `lk-pb-0`.',
       values: [
@@ -327,6 +377,7 @@ LookDocs.render('#api', {
       ],
     },
     {
+      group: 'Spacing',
       name: '.lk-mx-auto / .lk-ml-auto / .lk-mr-auto',
       description: 'Auto margins: centre a block with a width, or push a flex child to one side.',
       examples: [live('Centered block and pushed-right item', `
@@ -337,6 +388,7 @@ LookDocs.render('#api', {
 
     // ---------------- Display / position / sizing ----------------
     {
+      group: 'Display & Visibility',
       name: '.lk-{display}',
       description: 'Display utilities.',
       values: [['lk-block', 'display: block'], ['lk-inline', 'display: inline'], ['lk-inline-block', 'display: inline-block'], ['lk-hidden', 'display: none (also set by `comp.hidden = true`)']],
@@ -348,6 +400,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Display & Visibility',
       name: '.lk-visible / .lk-invisible',
       description: '`visibility: visible | hidden` — `.lk-invisible` hides but keeps the space.',
       examples: [live('Invisible keeps its slot', `
@@ -355,6 +408,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Display & Visibility',
       name: '.lk-sr-only',
       description: 'Visually hidden but read by screen readers — for icon-only buttons and status dots.',
       examples: [live('Labelled icon button', `
@@ -362,6 +416,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Display & Visibility',
       name: '.lk-overflow-{value}',
       description: 'Overflow utilities.',
       values: [['hidden', 'overflow: hidden'], ['auto', 'overflow: auto'], ['scroll', 'overflow: scroll']],
@@ -370,6 +425,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Position & Sizing',
       name: '.lk-{position}',
       description: 'Position utilities.',
       values: [['lk-relative', 'position: relative'], ['lk-absolute', 'position: absolute'], ['lk-fixed', 'position: fixed'], ['lk-sticky', 'position: sticky']],
@@ -381,11 +437,13 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Position & Sizing',
       name: '.lk-w-{full|auto} / .lk-h-{full|auto}',
       description: '`width` / `height` of `100%` or `auto`.',
       examples: [live('Full-width input', `<input class="lk-input lk-w-full" placeholder="lk-w-full">`)],
     },
     {
+      group: 'Alignment',
       name: '.lk-text-{left|center|right}',
       description: 'Text alignment. Responsive variants: `.lk-text-center-sm` (below 768px) and `.lk-text-center-md`, `.lk-text-left-md`, `.lk-text-right-md` (768px and up).',
       examples: [live('Alignment', `
@@ -396,6 +454,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Display & Visibility',
       name: '.lk-disabled',
       description: 'Disabled look (50 % opacity, no pointer events). Added by component `enabled = false`; skipped on native form controls, which use the `disabled` attribute instead.',
       examples: [live('Disabled block', `<div class="demo-box lk-p-3 lk-disabled">This panel is disabled</div>`)],
@@ -403,6 +462,7 @@ LookDocs.render('#api', {
 
     // ---------------- Responsive visibility ----------------
     {
+      group: 'Responsive & Container',
       name: '.lk-hidden-{bp}-up',
       description: 'Hide from breakpoint `bp` and wider (`display: none !important`). ' + BP,
       values: [['sm', '≥ 480px'], ['md', '≥ 768px'], ['lg', '≥ 1024px'], ['xl', '≥ 1280px'], ['2xl', '≥ 1536px']],
@@ -412,6 +472,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Responsive & Container',
       name: '.lk-hidden-{bp}-down',
       description: 'Hide **below** the next breakpoint: `xs-down` < 480px, `sm-down` < 768px, `md-down` < 1024px, `lg-down` < 1280px, `xl-down` < 1536px.',
       values: [['xs', '< 480px'], ['sm', '< 768px'], ['md', '< 1024px'], ['lg', '< 1280px'], ['xl', '< 1536px']],
@@ -421,6 +482,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Responsive & Container',
       name: '.lk-visible-{bp}-only',
       description: 'Forces `display: block !important` inside one breakpoint range (`xs` < 480, `sm` 480–767, `md` 768–1023, `lg` 1024–1279, `xl` ≥ 1280). **It does not hide the element outside that range** — pair it with `.lk-hidden` so it only appears in the range.',
       examples: [live('Show only on md screens', `
@@ -430,6 +492,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Responsive & Container',
       name: '.lk-container / .lk-container--fluid',
       description: 'Centred page container with `--lk-space-4` side padding and a max-width that steps up per breakpoint: 540px (sm), 720px (md), 960px (lg), 1140px (xl), 1320px (2xl). `--fluid` keeps it at 100%.',
       examples: [live('Container inside the preview', `
@@ -440,6 +503,7 @@ LookDocs.render('#api', {
 
     // ---------------- Page shell ----------------
     {
+      group: 'Page Shell',
       name: '.lk-page / __header / __body / __footer',
       description: 'App shell: `.lk-page` is a full-height (`min-height: 100vh`) flex column. `__header` does not shrink, `__body` grows to fill, and `__footer` sticks to the bottom with muted small text, padding and a top border.',
       examples: [live('Page shell (min-height reduced for the preview)', `
@@ -451,6 +515,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Page Shell',
       name: '.lk-layout / __sidebar / __content',
       description: 'Sidebar + content row. The sidebar is 16rem, `--lk-surface` background, scrolls on its own and is **hidden below 768px**. `__content` takes the rest (`min-width: 0`).',
       examples: [live('Sidebar layout (view ≥ 768px to see the sidebar)', `
@@ -467,6 +532,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Page Shell',
       name: '.lk-layout__sidebar--{modifier}',
       description: 'Sidebar variants.',
       values: [['narrow', '12rem wide'], ['(default)', '16rem wide'], ['wide', '20rem wide'], ['right', 'Placed after the content with a left border']],
@@ -478,6 +544,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Page Shell',
       name: '.lk-section',
       description: 'Vertical page band with `space-8 / space-4` padding.',
       values: [['sm', 'Smaller vertical padding (`--lk-space-4`)'], ['lg', 'Larger vertical padding (`--lk-space-12`)'], ['surface', '`--lk-surface` background'], ['primary', 'Primary background, contrast text'], ['dark', '`--lk-secondary-dark` background, light text']],
@@ -488,6 +555,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Content Patterns',
       name: '.lk-hero / __title / __subtitle / __actions',
       description: 'Centred intro section (min-height 24rem, large padding). `__title` is `--lk-text-4xl` (`5xl` from 768px), `__subtitle` `--lk-text-lg` at 85 % opacity, `__actions` a wrapping centred row; outline/secondary buttons inside follow the hero text color.',
       examples: [live('Hero on a primary section', `
@@ -502,6 +570,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Content Patterns',
       name: '.lk-prose',
       description: 'Readable article text: 48rem max width, centred, relaxed line height, vertical rhythm between children, and styles for headings, images, `blockquote`, `code` and `pre`.',
       examples: [live('Prose block', `
@@ -513,6 +582,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Content Patterns',
       name: '.lk-stat / __value / __label / __delta',
       description: 'Centred metric tile. `__delta--up` is green, `__delta--down` red.',
       examples: [live('Stats row', `
@@ -524,6 +594,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Content Patterns',
       name: '.lk-sidebar-nav / __item / __item--active / __heading',
       description: 'Dashboard sidebar menu: uppercase muted `__heading`s and `__item` links with hover tint; `--active` gets primary text, tint and a 3 px left bar.',
       examples: [live('Sidebar nav', `
@@ -537,6 +608,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'Content Patterns',
       name: '.lk-page-title / __text / __actions',
       description: 'Page heading row: title (`--lk-text-xl` semibold) on the left, actions on the right; wraps on narrow screens.',
       examples: [live('Page title', `
@@ -547,6 +619,7 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'E-commerce Patterns',
       name: '.lk-product-card / __image / __body / __title / __price / __old-price / __rating / __actions',
       description: 'E-commerce product tile: square image, ellipsized title, primary-colored price with a struck-through old price, muted rating, actions pinned to the bottom. Hover adds a shadow.',
       examples: [live('Product cards', `
@@ -572,10 +645,12 @@ LookDocs.render('#api', {
       `)],
     },
     {
+      group: 'E-commerce Patterns',
       name: '.lk-cart-item / __image / __info / __name / __meta / __price',
       description: 'Shopping-cart row: 4rem thumbnail, name + muted meta, right-hand price, bottom divider.',
     },
     {
+      group: 'E-commerce Patterns',
       name: '.lk-order-summary / __row / __total',
       description: 'Checkout summary box (`--lk-surface` background): label/value `__row`s and a bold `__total` with a 2 px top border.',
       examples: [live('Cart item + order summary', `
