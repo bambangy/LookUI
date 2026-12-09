@@ -17,6 +17,8 @@ lkI18n.define('slider', { label: 'Slider' });
  * @param {number}  [opts.max]    — maximum value (default 100)
  * @param {number}  [opts.value]  — initial value (default min)
  * @param {number}  [opts.step]   — step increment (default 1)
+ * @param {number|string} [opts.thickness] — track thickness (number = px, or any CSS length); thumb size scales with it
+ * @param {'circle'|'stick'} [opts.thumbShape] — thumb shape (default 'circle'); 'stick' is a narrow vertical bar/grip
  * @param {Object}  [opts.text]  — text overrides (slider.label: aria-label when the markup has none)
  * @param {Function} [opts.beforeChange] — (value, { source, component, prev }) => false | value; evaluated synchronously on every pointer move / key press, a veto keeps the last allowed value (DOM event 'lk:before-change')
  * @param {Function} [opts.onChange] — (value, { source, component, prev }) after a drag or key press
@@ -25,6 +27,11 @@ lkI18n.define('slider', { label: 'Slider' });
 export function lkSlider(el, opts = {}) {
   const node = resolveEl(el, 'lkSlider');
   node.classList.add('lk-slider');
+
+  if (opts.thickness != null) {
+    node.style.setProperty('--lk-slider-thickness', typeof opts.thickness === 'number' ? `${opts.thickness}px` : opts.thickness);
+  }
+  node.classList.toggle('lk-slider--thumb-stick', opts.thumbShape === 'stick');
 
   const track = qs('.lk-slider__track', node);
   const fill  = qs('.lk-slider__fill', node);
@@ -188,7 +195,8 @@ export function lkSlider(el, opts = {}) {
     if (track) track.removeEventListener('pointerdown', onPointerDown);
     if (thumbOutsideTrack) thumb.removeEventListener('pointerdown', onPointerDown);
     node.removeEventListener('keydown', onKeyDown);
-    node.classList.remove('lk-slider', 'lk-slider--dragging');
+    node.classList.remove('lk-slider', 'lk-slider--dragging', 'lk-slider--thumb-stick');
+    if (opts.thickness != null) node.style.removeProperty('--lk-slider-thickness');
     node.removeAttribute('role');
     if (!hadTabindex) node.removeAttribute('tabindex');
     node.removeAttribute('aria-valuenow');

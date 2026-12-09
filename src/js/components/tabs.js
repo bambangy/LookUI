@@ -35,6 +35,8 @@ function resolveContainer(ref) {
  * @param {Element|string} [opts.container] — element / element id receiving the panels
  * @param {string}  [opts.orientation]  — 'horizontal' (default) | 'vertical'
  * @param {string}  [opts.variant]      — 'line' (default) | 'pill' | 'box'
+ * @param {boolean} [opts.hideTabs]     — visually hide the generated tab list (`.lk-sr-only`: still in the DOM, still keyboard/screen-reader operable) — pair with `anchors` for a fully custom-styled trigger UI
+ * @param {string|Element[]|NodeList} [opts.anchors] — custom elements elsewhere in the page that drive selection like the tab list does (a CSS selector, or the elements themselves); matched to tabs by document order, or by `data-tab="name|index"` on the element. Each gets `.lk-tabs__anchor--active` + `aria-current` toggled and a click handler wired; nothing else about them (markup, styling, position) is touched
  * @param {string}  [opts.render]       — 'lazy' (default: on first activation) | 'eager' (all at once) | 'active' (on every activation; destroyed on leave)
  * @param {string|number} [opts.active] — tab shown first (name or index)
  * @param {string}  [opts.activation]   — 'auto' (arrow keys select, default) | 'manual' (arrows move focus, Enter/Space select)
@@ -343,6 +345,7 @@ export function lkTabs(el, opts = {}) {
     }
     render(t);
     placeIndicator();
+    paintAnchors();
     revealTab(t.li);
     if (focus) t.li.focus({ preventScroll: true });
     if (!silent && prev) opts.onChange?.(t.name, { source, component: comp, prev: prev.name, tab: publicTab(t) });
@@ -404,6 +407,41 @@ export function lkTabs(el, opts = {}) {
     }
   }
   list.appendChild(indicator);
+
+  if (opts.hideTabs) {
+    list.classList.add('lk-sr-only');
+    restore.push(() => list.classList.remove('lk-sr-only'));
+  }
+
+  // --- External anchors (opts.anchors): custom-styled triggers elsewhere on the
+  // page driving the same selection/content logic as the built-in tab list -
+  // e.g. a floating icon nav bar, with hideTabs: true keeping the real tablist
+  // around only for keyboard/screen-reader users. Resolved against the live
+  // `tabs` array on every click/paint, so add()/remove() keep index mapping valid.
+  function resolveAnchorEls(ref) {
+    if (!ref) return [];
+    if (typeof ref === 'string') return Array.from(document.querySelectorAll(ref));
+    if (ref instanceof Element) return [ref];
+    if (ref && typeof ref.length === 'number') return Array.from(ref);
+    return [];
+  }
+  const anchorEls = resolveAnchorEls(opts.anchors);
+  const anchorTarget = (el, i) => find(el.dataset.tab ?? i);
+  function onAnchorClick(e) {
+    const el = e.currentTarget;
+    const t = anchorTarget(el, anchorEls.indexOf(el));
+    if (!t) return;
+    if (e.target.closest('a[href]')) e.preventDefault();
+    select(t, { focus: false, source: 'click' });
+  }
+  anchorEls.forEach((el) => el.addEventListener('click', onAnchorClick));
+  function paintAnchors() {
+    anchorEls.forEach((el, i) => {
+      const isActive = anchorTarget(el, i) === active;
+      el.classList.toggle('lk-tabs__anchor--active', isActive);
+      if (isActive) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current');
+    });
+  }
 
   list.addEventListener('click', onClick);
   list.addEventListener('keydown', onKeydown);
@@ -509,6 +547,11 @@ export function lkTabs(el, opts = {}) {
     tx.destroy();
     list.removeEventListener('click', onClick);
     list.removeEventListener('keydown', onKeydown);
+    anchorEls.forEach((el) => {
+      el.removeEventListener('click', onAnchorClick);
+      el.classList.remove('lk-tabs__anchor--active');
+      el.removeAttribute('aria-current');
+    });
     ro?.disconnect();
     window.removeEventListener('resize', onWinResize);
     tabs.forEach((t) => {

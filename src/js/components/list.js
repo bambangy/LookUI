@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Bambang Yudhotomo — LookUI
 import { resolveEl, applyBase } from '../helpers/base.js';
-import { setCollapsibleState } from '../helpers/motion.js';
 import { guard } from '../helpers/guard.js';
 
 function resolveBranchTarget(root, target) {
@@ -23,14 +22,14 @@ function resolveBranchTarget(root, target) {
   return null;
 }
 
-function createBranch(item, submenu, trigger, depth) {
+function createBranch(item, submenu, collapseEl, trigger, depth) {
   return {
     item,
     submenu,
+    collapseEl,
     trigger,
     depth,
     open: false,
-    settleTimer: null,
     createdTrigger: false,
     createdCaret: null,
     createdId: false,
@@ -65,52 +64,23 @@ export function lkList(el, opts = {}) {
   const branches = [];
   const branchByItem = new Map();
   const listeners = [];
-  // Once an open submenu has finished sliding, release its max-height cap
-  // ('none') so nested submenus opening inside it are never clipped.
-  const SETTLE_FALLBACK_MS = 700;
 
-  function clearSettle(branch) {
-    if (branch.settleTimer != null) {
-      clearTimeout(branch.settleTimer);
-      branch.settleTimer = null;
-    }
-  }
-
-  function settleOpen(branch) {
-    clearSettle(branch);
-    if (branch.open) branch.submenu.style.setProperty('--lk-submenu-h', 'none');
-  }
-
+  // Sliding is the shared .lk-collapse utility (grid-template-rows 0fr -> 1fr) -
+  // same recipe as lkCard/lkAccordion. No JS height measurement, so a submenu
+  // nested inside an opening ancestor is never clipped mid-transition: each
+  // level's intrinsic height is recomputed by the browser as the grid track
+  // animates, instead of interpolating between two JS-measured pixel values.
   function openBranchVisual(branch) {
-    clearSettle(branch);
-    setCollapsibleState(branch.submenu, {
-      open: true,
-      openClass: 'lk-list-submenu--open',
-      heightVar: '--lk-submenu-h',
-    });
-
+    branch.collapseEl.classList.add('lk-collapse--open');
     branch.item.classList.add('lk-list-item--open');
     branch.trigger.setAttribute('aria-expanded', 'true');
     branch.submenu.setAttribute('aria-hidden', 'false');
     if ('inert' in branch.submenu) branch.submenu.inert = false;
     branch.open = true;
-    branch.settleTimer = setTimeout(() => settleOpen(branch), SETTLE_FALLBACK_MS);
   }
 
   function closeBranchVisual(branch) {
-    clearSettle(branch);
-    if (branch.open) {
-      // Pin the current height (it may be 'none') and flush styles so the
-      // collapse to 0 animates instead of jumping.
-      branch.submenu.style.setProperty('--lk-submenu-h', `${branch.submenu.scrollHeight}px`);
-      void branch.submenu.offsetHeight;
-    }
-    setCollapsibleState(branch.submenu, {
-      open: false,
-      openClass: 'lk-list-submenu--open',
-      heightVar: '--lk-submenu-h',
-    });
-
+    branch.collapseEl.classList.remove('lk-collapse--open');
     branch.item.classList.remove('lk-list-item--open');
     branch.trigger.setAttribute('aria-expanded', 'false');
     branch.submenu.setAttribute('aria-hidden', 'true');
@@ -248,7 +218,17 @@ export function lkList(el, opts = {}) {
       parentSubmenu = parentSubmenu.parentElement.closest('.lk-list-submenu');
     }
 
-    const branch = createBranch(item, submenu, trigger, depth);
+    // Wrap the submenu in the shared .lk-collapse markup (a <ul> can't be its
+    // own grid track, and .lk-collapse__inner needs an element to size).
+    const collapseEl = document.createElement('div');
+    collapseEl.className = 'lk-collapse lk-list-submenu-collapse';
+    const innerEl = document.createElement('div');
+    innerEl.className = 'lk-collapse__inner';
+    item.insertBefore(collapseEl, submenu);
+    innerEl.appendChild(submenu);
+    collapseEl.appendChild(innerEl);
+
+    const branch = createBranch(item, submenu, collapseEl, trigger, depth);
     branch.createdTrigger = createdTrigger;
     branch.addedTriggerClass = addedTriggerClass && !createdTrigger;
     branch.createdCaret = createdCaret;
@@ -257,15 +237,7 @@ export function lkList(el, opts = {}) {
     branchByItem.set(item, branch);
 
     const defaultOpen = item.classList.contains('lk-list-item--open') || trigger.getAttribute('aria-expanded') === 'true';
-    submenu.style.setProperty('--lk-submenu-h', defaultOpen ? `${submenu.scrollHeight}px` : '0px');
     setBranchOpen(branch, defaultOpen, 'init');
-    if (defaultOpen) settleOpen(branch);
-
-    const onTransitionEnd = (e) => {
-      if (e.target !== submenu || e.propertyName !== 'max-height') return;
-      settleOpen(branch);
-    };
-    submenu.addEventListener('transitionend', onTransitionEnd);
 
     const onClick = (e) => {
       if (trigger.tagName === 'A') e.preventDefault();
@@ -306,12 +278,12 @@ export function lkList(el, opts = {}) {
     listeners.forEach((dispose) => dispose());
 
     branches.forEach((branch) => {
-      clearSettle(branch);
       branch.item.classList.remove('lk-list-item--branch', 'lk-list-item--open');
-      branch.submenu.classList.remove('lk-list-submenu--open');
       branch.submenu.removeAttribute('aria-hidden');
-      branch.submenu.style.removeProperty('--lk-submenu-h');
       if ('inert' in branch.submenu) branch.submenu.inert = false;
+      // Unwrap the .lk-collapse markup, putting the submenu back where it was.
+      branch.item.insertBefore(branch.submenu, branch.collapseEl);
+      branch.collapseEl.remove();
       branch.trigger.removeAttribute('aria-controls');
       branch.trigger.removeAttribute('aria-expanded');
       if (branch.trigger.tagName !== 'BUTTON') {

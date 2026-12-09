@@ -4,6 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LookUI — Switch</title>
+  <meta name="description" content="lkSwitch(el, opts) — toggle switch from &lt;input type=&quot;checkbox&quot;&gt;" />
+  <link rel="canonical" href="https://bambangy.github.io/LookUI/docs/switch.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LookUI" />
+  <meta property="og:title" content="LookUI — Switch" />
+  <meta property="og:description" content="lkSwitch(el, opts) — toggle switch from &lt;input type=&quot;checkbox&quot;&gt;" />
+  <meta property="og:url" content="https://bambangy.github.io/LookUI/docs/switch.html" />
+  <meta property="og:image" content="https://bambangy.github.io/LookUI/images/lookui.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LookUI — Switch" />
+  <meta name="twitter:description" content="lkSwitch(el, opts) — toggle switch from &lt;input type=&quot;checkbox&quot;&gt;" />
   <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png" />
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png" />
@@ -283,7 +294,7 @@ function checkableDocs(FN, MK, noun) {
     events: D.events,
 
     classes: [
-      { name: '.lk-switch', description: '40 × 22 px track with a sliding thumb; checked track uses `--lk-primary`.',
+      { name: '.lk-switch', description: '46 × 26 px track with a sliding thumb; checked track uses `--lk-primary`.',
         examples: [{ title: 'CSS only', code: `
           <label><input type="checkbox" role="switch" class="lk-switch"> Airplane mode</label>` }] },
       {
@@ -296,7 +307,7 @@ function checkableDocs(FN, MK, noun) {
             Look.lkSwitch(el, { label: color || 'primary (default)', checked: true });
           });` }],
       },
-      { name: '.lk-switch--dense', description: 'Smaller 32 × 18 px track.',
+      { name: '.lk-switch--dense', description: 'Smaller 36 × 21 px track.',
         examples: [{ run: true, code: `
           ${MK}
           el.classList.add('lk-switch--dense');

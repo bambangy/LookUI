@@ -77,6 +77,25 @@
     return 'api-' + prefix + '-' + String(name).replace(/[^\w.-]+/g, '-');
   }
 
+  // Splits a section's items into ordered { group, items } buckets, keeping
+  // insertion order of first appearance. Items with no `group` land in their
+  // own bucket with group === null, rendered without a subheading — so
+  // sections that never set `group` look exactly as before.
+  function groupBy(items) {
+    var buckets = [];
+    var byKey = {};
+    items.forEach(function (it) {
+      var key = it.group || '';
+      if (!byKey[key]) { byKey[key] = { group: it.group || null, items: [] }; buckets.push(byKey[key]); }
+      byKey[key].items.push(it);
+    });
+    return buckets;
+  }
+
+  function groupSlug(sectionKey, name) {
+    return 'api-group-' + sectionKey + '-' + String(name).replace(/[^\w.-]+/g, '-');
+  }
+
   function dedent(code) {
     var lines = String(code).replace(/^\n+|\s+$/g, '').split('\n');
     var min = Infinity;
@@ -259,9 +278,13 @@
 
     var toc = '<nav class="api-toc" aria-label="API index"><input type="search" class="api-toc__filter lk-input lk-input--dense" placeholder="Filter API…" aria-label="Filter API">'
       + present.map(function (s) {
+        var buckets = groupBy(spec[s[0]]);
         return '<div class="api-toc__group" data-group="' + s[0] + '"><a class="api-toc__heading" href="#api-section-' + s[0] + '">' + s[1] + ' <span>' + spec[s[0]].length + '</span></a><ul>'
-          + spec[s[0]].map(function (it) {
-            return '<li data-name="' + esc(it.name).toLowerCase() + '"><a href="#' + slug(s[0], it.name) + '"><code>' + esc(it.name) + '</code></a></li>';
+          + buckets.map(function (b) {
+            return (b.group ? '<li class="api-toc__subheading" data-name="' + esc(b.group).toLowerCase() + '"><a href="#' + groupSlug(s[0], b.group) + '">' + esc(b.group) + '</a></li>' : '')
+              + b.items.map(function (it) {
+                return '<li data-name="' + esc(it.name).toLowerCase() + '"><a href="#' + slug(s[0], it.name) + '"><code>' + esc(it.name) + '</code></a></li>';
+              }).join('');
           }).join('') + '</ul></div>';
       }).join('') + '</nav>';
 
@@ -277,7 +300,15 @@
 
     var body = present.map(function (s) {
       var key = s[0];
-      var inner = key === 'tokens' ? tokensTable(spec.tokens) : key === 'texts' ? textsTable(spec) : spec[key].map(function (it) { return entry(key, it); }).join('');
+      var inner;
+      if (key === 'tokens') inner = tokensTable(spec.tokens);
+      else if (key === 'texts') inner = textsTable(spec);
+      else {
+        inner = groupBy(spec[key]).map(function (b) {
+          var heading = b.group ? '<h4 class="api-group__title" id="' + groupSlug(key, b.group) + '">' + esc(b.group) + '</h4>' : '';
+          return heading + b.items.map(function (it) { return entry(key, it); }).join('');
+        }).join('');
+      }
       return '<section class="api-section" id="api-section-' + key + '" data-group="' + key + '"><h3 class="api-section__title">' + s[1] + '</h3>' + inner + '</section>';
     }).join('');
 
@@ -302,14 +333,30 @@
     filter.addEventListener('input', function () {
       var q = filter.value.trim().toLowerCase();
       var any = false;
-      root.querySelectorAll('.api-toc li').forEach(function (li) { li.hidden = !!q && li.dataset.name.indexOf(q) < 0; });
+      root.querySelectorAll('.api-toc li:not(.api-toc__subheading)').forEach(function (li) { li.hidden = !!q && (li.dataset.name || '').indexOf(q) < 0; });
       root.querySelectorAll('.api-entry').forEach(function (el) {
         var show = !q || el.dataset.name.indexOf(q) >= 0;
         el.hidden = !show;
         if (show) any = true;
       });
+      // Subheadings (TOC groups and .api-group__title) follow their members:
+      // hidden unless at least one sibling up to the next subheading is visible.
+      root.querySelectorAll('.api-toc__subheading').forEach(function (li) {
+        var visible = false;
+        for (var n = li.nextElementSibling; n && !n.classList.contains('api-toc__subheading'); n = n.nextElementSibling) {
+          if (!n.hidden) { visible = true; break; }
+        }
+        li.hidden = !!q && !visible;
+      });
+      root.querySelectorAll('.api-group__title').forEach(function (h) {
+        var visible = false;
+        for (var n = h.nextElementSibling; n && !n.classList.contains('api-group__title'); n = n.nextElementSibling) {
+          if (n.classList.contains('api-entry') && !n.hidden) { visible = true; break; }
+        }
+        h.hidden = !!q && !visible;
+      });
       root.querySelectorAll('.api-section, .api-toc__group').forEach(function (sec) {
-        sec.hidden = !!q && !sec.querySelector('.api-entry:not([hidden]), li:not([hidden])');
+        sec.hidden = !!q && !sec.querySelector('.api-entry:not([hidden]), li:not(.api-toc__subheading):not([hidden])');
       });
       root.querySelector('.api-empty').hidden = any || !q;
     });

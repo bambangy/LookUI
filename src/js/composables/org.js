@@ -47,6 +47,13 @@ function emit(fn, ...args) {
 
 const own = (v, k) => (v == null ? undefined : v[k]);
 
+// "Jane Doe" -> "JD", "Cher" -> "C", blank/non-string -> ''
+function initialsOf(title) {
+  const words = String(title ?? '').trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return '';
+  return (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase();
+}
+
 /**
  * Build an organization chart inside `target` — every card, connector line and
  * (unless `readOnly`) add/edit/delete affordance is created for you.
@@ -80,6 +87,7 @@ const own = (v, k) => (v == null ? undefined : v[k]);
  * @param {string} [opts.titleField='title']
  * @param {string} [opts.subtitleField='subtitle']
  * @param {string} [opts.imageField='image']
+ * @param {string} [opts.colorField='color'] — per-node accent (any CSS color); tints the card's left edge and, when there's no photo, the initials avatar
  * @param {Function} [opts.render] — (node, { component, expanded, selected }) => Node | text, replaces the default card body
  * @param {boolean} [opts.readOnly=false] — no add/edit/delete, no drag; expand/collapse + select still work
  * @param {boolean} [opts.dragDrop=true] — set false to keep CRUD but skip building the `lkSortable` instances
@@ -111,6 +119,7 @@ export function lkOrg(target, opts = {}) {
     titleField: 'title',
     subtitleField: 'subtitle',
     imageField: 'image',
+    colorField: 'color',
     removeStrategy: 'cascade',
     readOnly: false,
     dragDrop: true,
@@ -315,7 +324,15 @@ export function lkOrg(target, opts = {}) {
       i.alt = '';
       media.appendChild(i);
     } else {
-      media.appendChild(lkIcon('user'));
+      const initials = initialsOf(own(node.data, o.titleField));
+      if (initials) {
+        const span = document.createElement('span');
+        span.className = 'lk-org__initials';
+        span.textContent = initials;
+        media.appendChild(span);
+      } else {
+        media.appendChild(lkIcon('user'));
+      }
     }
     const text = document.createElement('div');
     text.className = 'lk-org__text';
@@ -334,11 +351,19 @@ export function lkOrg(target, opts = {}) {
     return body;
   }
 
+  function paintAccent(node) {
+    const color = own(node.data, o.colorField);
+    node.cardEl.classList.toggle('lk-org__card--accent', !!color);
+    if (color) node.cardEl.style.setProperty('--lk-org-accent', color);
+    else node.cardEl.style.removeProperty('--lk-org-accent');
+  }
+
   function paintCard(node) {
     if (!node.bodyEl) return;
     node.bodyEl.replaceWith(cardContent(node));
     node.bodyEl = node.cardEl.querySelector(':scope > .lk-org__body');
     node.cardEl.classList.toggle('lk-org__card--selected', node.selected);
+    paintAccent(node);
   }
 
   function renderToggle(node) {
@@ -393,6 +418,7 @@ export function lkOrg(target, opts = {}) {
     node.cardEl = card;
     node.bodyEl = cardContent(node);
     card.appendChild(node.bodyEl);
+    paintAccent(node);
     renderActions(node);
     renderToggle(node);
     card.addEventListener('click', () => select(node, 'click'));

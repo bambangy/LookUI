@@ -23,6 +23,7 @@ const INTERACTIVE = 'a[href], button, input, select, textarea, label, [data-no-t
  * @param {Object}   [opts]
  * @param {boolean}  [opts.collapsed]  — start closed (default false; also `data-collapsed` / `.lk-card--collapsed`)
  * @param {boolean}  [opts.chevron]    — show the rotating chevron in the header (default true)
+ * @param {'vertical'|'horizontal'} [opts.orientation='vertical'] — 'horizontal' slides the panel open sideways (width) instead of downward (height); used by lkAccordion's own `orientation`
  * @param {Function} [opts.beforeToggle] — (nextExpanded, { source, component }) => false | Promise — veto opening / closing (also the DOM event 'lk:before-toggle')
  * @param {Function} [opts.onOpen]     — (component) after the card opens
  * @param {Function} [opts.onClose]    — (reason, component) after it closes; reason 'header' | 'api'
@@ -34,10 +35,12 @@ export function lkCard(el, opts = {}) {
   if (!header) throw new Error('Look.lkCard: the card needs a .lk-card__header to toggle');
 
   const hadCardClass = node.classList.contains('lk-card');
+  const horizontal = opts.orientation === 'horizontal';
   node.classList.add('lk-card', 'lk-card--collapsible');
+  if (horizontal) node.classList.add('lk-card--horizontal');
 
   // --- Markup: wrap everything after the header in a sliding panel -------------
-  const panel = createElement('div', { class: 'lk-collapse lk-card__collapse' });
+  const panel = createElement('div', { class: `lk-collapse lk-card__collapse${horizontal ? ' lk-collapse--horizontal' : ''}` });
   const inner = createElement('div', { class: 'lk-collapse__inner' });
   panel.appendChild(inner);
   const moved = [];
@@ -132,7 +135,7 @@ export function lkCard(el, opts = {}) {
       if (v == null) header.removeAttribute(name);
       else header.setAttribute(name, v);
     }
-    node.classList.remove('lk-card--collapsible', 'lk-card--collapsed');
+    node.classList.remove('lk-card--collapsible', 'lk-card--collapsed', 'lk-card--horizontal');
     if (!hadCardClass) node.classList.remove('lk-card');
     if (!node.getAttribute('class')) node.removeAttribute('class');
   };

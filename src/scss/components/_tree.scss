@@ -52,6 +52,61 @@
   outline: none;
 }
 
+// --- Guide lines (opts.lines) ---
+// Replaces the per-level padding-inline-start with explicit indent spans so each
+// level can draw (or skip) its own connector; row padding falls back to a flat base.
+
+.lk-tree--lines .lk-tree__row {
+  padding-inline-start: var(--lk-space-2);
+}
+
+.lk-tree__guides {
+  display: flex;
+  align-self: stretch;
+  flex-shrink: 0;
+}
+
+.lk-tree__guide {
+  position: relative;
+  flex: 0 0 var(--lk-tree-indent);
+  align-self: stretch;
+}
+
+// Ancestor column: a straight line through, only while that ancestor still has a
+// following sibling of its own (otherwise its trunk already closed off above).
+.lk-tree__guide--line::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: var(--lk-border-width) dotted var(--lk-border-strong);
+}
+
+// This node's own connector: a vertical half (full, unless it's the last sibling)
+// meeting a horizontal stub at the row's middle - the "├" / "└" turn into the row.
+.lk-tree__guide--elbow::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: var(--lk-border-width) dotted var(--lk-border-strong);
+}
+
+.lk-tree__guide--elbow.lk-tree__guide--last::before {
+  bottom: 50%;
+}
+
+.lk-tree__guide--elbow::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--lk-tree-indent) / 2);
+  border-top: var(--lk-border-width) dotted var(--lk-border-strong);
+}
+
 // --- Row ---
 
 .lk-tree__row {

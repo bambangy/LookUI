@@ -4,6 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LookUI — Radio</title>
+  <meta name="description" content="lkRadio(el, opts) — wraps &lt;input type=&quot;radio&quot;&gt;" />
+  <link rel="canonical" href="https://bambangy.github.io/LookUI/docs/radio.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LookUI" />
+  <meta property="og:title" content="LookUI — Radio" />
+  <meta property="og:description" content="lkRadio(el, opts) — wraps &lt;input type=&quot;radio&quot;&gt;" />
+  <meta property="og:url" content="https://bambangy.github.io/LookUI/docs/radio.html" />
+  <meta property="og:image" content="https://bambangy.github.io/LookUI/images/lookui.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LookUI — Radio" />
+  <meta name="twitter:description" content="lkRadio(el, opts) — wraps &lt;input type=&quot;radio&quot;&gt;" />
   <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png" />
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png" />
@@ -289,11 +300,11 @@ function checkableDocs(FN, MK, noun) {
     ]),
 
     classes: [
-      { name: '.lk-radio', description: 'Custom 18 px circle with a filled dot when checked (added by lkRadio; usable as a CSS-only class).',
+      { name: '.lk-radio', description: 'Custom 22 px circle with a filled dot when checked (added by lkRadio; usable as a CSS-only class).',
         examples: [{ title: 'CSS only', code: `
           <label><input type="radio" name="t" class="lk-radio" checked> Light</label>
           <label><input type="radio" name="t" class="lk-radio"> Dark</label>` }] },
-      { name: '.lk-radio--dense', description: 'Smaller 14 px circle. Put it on the input before enhancing.',
+      { name: '.lk-radio--dense', description: 'Smaller 16 px circle. Put it on the input before enhancing.',
         examples: [{ run: true, code: `
           ['S', 'M', 'L'].forEach((label) => {
             const el = document.createElement('input'); el.type = 'radio'; el.className = 'lk-radio--dense';

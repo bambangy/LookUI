@@ -4,6 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LookUI - List</title>
+  <meta name="description" content="Look.lkList(el, opts) - nested submenus with accordion show/hide, ideal for sidebars and menus." />
+  <link rel="canonical" href="https://bambangy.github.io/LookUI/docs/list.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LookUI" />
+  <meta property="og:title" content="LookUI - List" />
+  <meta property="og:description" content="Look.lkList(el, opts) - nested submenus with accordion show/hide, ideal for sidebars and menus." />
+  <meta property="og:url" content="https://bambangy.github.io/LookUI/docs/list.html" />
+  <meta property="og:image" content="https://bambangy.github.io/LookUI/images/lookui.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LookUI - List" />
+  <meta name="twitter:description" content="Look.lkList(el, opts) - nested submenus with accordion show/hide, ideal for sidebars and menus." />
   <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png" />
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png" />
@@ -104,6 +115,37 @@
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="demo-section">
+    <p class="demo-section__title">Corner badges — rating &amp; counter</p>
+    <p class="demo-sub">
+      <code>__corner-top</code> / <code>__corner-bottom</code> overlay a rating or counter badge on an item's own
+      top-right / bottom-right corner, independent of the normal <code>__start</code>/<code>__content</code>/<code>__end</code>
+      flex flow — use <code>__end</code> instead for an icon or indicator that should sit fully in the flex row.
+    </p>
+    <div style="max-width: 420px;">
+      <ul class="lk-list lk-list--bordered lk-list--separated">
+        <li class="lk-list-item lk-list-item--clickable">
+          <div class="lk-list-item__start"><span class="lk-icon lk-icon--folder" aria-hidden="true"></span></div>
+          <div class="lk-list-item__content">
+            <div class="lk-list-item__label">Downtown Loft</div>
+            <div class="lk-list-item__secondary">2 reviews this week</div>
+          </div>
+          <div class="lk-list-item__corner-top"><span class="lk-icon lk-icon--star-fill" aria-hidden="true" style="color: var(--lk-warning);"></span> 4.8</div>
+          <div class="lk-list-item__corner-bottom"><span class="lk-badge lk-badge--muted">12</span></div>
+        </li>
+        <li class="lk-list-item lk-list-item--clickable">
+          <div class="lk-list-item__start"><span class="lk-icon lk-icon--home" aria-hidden="true"></span></div>
+          <div class="lk-list-item__content">
+            <div class="lk-list-item__label">Garden Studio</div>
+            <div class="lk-list-item__secondary">New listing</div>
+          </div>
+          <div class="lk-list-item__corner-top"><span class="lk-icon lk-icon--star-fill" aria-hidden="true" style="color: var(--lk-warning);"></span> 4.3</div>
+          <div class="lk-list-item__corner-bottom"><span class="lk-badge lk-badge--muted">5</span></div>
+        </li>
+      </ul>
     </div>
   </section>
 
@@ -344,9 +386,24 @@ LookDocs.render('#api', {
       examples: [{ run: true, code: MENU + `Look.lkList(buildMenu('lk-list--dense')).open(0);` }],
     },
     { name: '.lk-list-header', description: 'Small uppercase muted group heading (`<li>`), for example "Workspace".' },
-    { name: '.lk-list-item', description: 'An item (`<li>`). Leaf items are a flex row (3rem min height) holding the section elements below.' },
+    { name: '.lk-list-item', description: 'An item (`<li>`). Leaf items are a flex row (3rem min height) holding the section elements below. Already `position: relative`, so it anchors `__corner-top` / `__corner-bottom`.' },
     {
-      name: '.lk-list-item__start / __content / __end', description: '`__start` holds a leading icon or avatar, `__content` grows and holds the text, `__end` is pushed to the right for badges, counts or actions.',
+      name: '.lk-list-item__corner-top / __corner-bottom', description: 'Overlay badges pinned to the item\'s own top-right / bottom-right corner (e.g. a rating at the top, a counter at the bottom) - independent of the normal `__start`/`__content`/`__end` flex flow. Works on both leaf items and branch items.',
+      examples: [{ title: 'Rating + counter corner badges', run: true, code: `
+        const ul = document.createElement('ul');
+        ul.className = 'lk-list lk-list--bordered lk-list--separated';
+        ul.style.maxWidth = '360px';
+        ul.innerHTML =
+          '<li class="lk-list-item lk-list-item--clickable" style="padding-right: var(--lk-space-9);">' +
+            '<div class="lk-list-item__start"><span class="lk-icon lk-icon--folder" aria-hidden="true"></span></div>' +
+            '<div class="lk-list-item__content"><div class="lk-list-item__label">Downtown Loft</div><div class="lk-list-item__secondary">12 photos</div></div>' +
+            '<div class="lk-list-item__corner-top"><span class="lk-icon lk-icon--star-fill" aria-hidden="true" style="color: var(--lk-warning);"></span> 4.8</div>' +
+            '<div class="lk-list-item__corner-bottom"><span class="lk-badge lk-badge--muted">12</span></div></li>';
+        container.appendChild(ul);
+      ` }],
+    },
+    {
+      name: '.lk-list-item__start / __content / __end', description: '`__start` holds a leading icon or avatar, `__content` grows and holds the text, `__end` is pushed to the right for badges, counts or actions (any icon or indicator content can live there).',
       examples: [{ title: 'Header, icons, secondary text and trailing badge', run: true, code: `
         const ul = document.createElement('ul');
         ul.className = 'lk-list lk-list--bordered lk-list--separated';
@@ -377,8 +434,8 @@ LookDocs.render('#api', {
       examples: [{ title: 'Markup with an explicit trigger', code: `<li class="lk-list-item">\n  <button class="lk-list-item__trigger" type="button">\n    <div class="lk-list-item__content"><div class="lk-list-item__label">Projects</div></div>\n  </button>\n  <ul class="lk-list-submenu">\n    <li class="lk-list-item lk-list-item--clickable">...</li>\n  </ul>\n</li>` }],
     },
     { name: '.lk-list-item__caret', description: 'Chevron at the end of a trigger; rotates when open. Generated when the trigger has none.' },
-    { name: '.lk-list-submenu', description: 'Nested `<ul>`; must be a **direct child** of a `.lk-list-item`. Indented and collapsed with a slide/fade animation driven by `--lk-submenu-h`. Submenus nest to any depth.' },
-    { name: '.lk-list-submenu--open', description: 'State: submenu is expanded (managed by lkList).' },
+    { name: '.lk-list-submenu', description: 'Nested `<ul>`; must be a **direct child** of a `.lk-list-item`. lkList wraps it in `.lk-list-submenu-collapse` (the shared `.lk-collapse` slide utility — same recipe as lkCard/lkAccordion) and indents it. Submenus nest to any depth.' },
+    { name: '.lk-list-submenu-collapse', description: 'The `.lk-collapse` wrapper lkList builds around a `.lk-list-submenu` — open state is `.lk-collapse--open` on this element, not on the `<ul>` itself.' },
     {
       name: '.lk-list-item--open', description: 'State: branch is open (managed by lkList). Put it in the markup to start a branch open.',
       examples: [{ title: 'Start open', run: true, code: MENU + `
@@ -393,9 +450,8 @@ LookDocs.render('#api', {
   ],
 
   tokens: [
-    { name: '--lk-submenu-h', default: '0px', description: 'Max height of a `.lk-list-submenu`. lkList sets it to the measured height while animating and to `none` once an open submenu has settled. Not meant to be set by hand.' },
-    { name: '--lk-duration-slow', default: '380ms', description: 'Submenu height slide duration (global motion token).' },
-    { name: '--lk-duration-base', default: '260ms', description: 'Submenu fade/scale duration (global motion token).' },
+    { name: '--lk-duration-slow', default: '380ms', description: 'Submenu slide duration, shared with every other `.lk-collapse` user (lkCard/lkAccordion/lkTree/lkUpload).' },
+    { name: '--lk-duration-base', default: '260ms', description: 'Submenu fade duration (global motion token, shared with `.lk-collapse`).' },
     { name: '--lk-duration-micro', default: '100ms', description: 'Caret rotation duration (global motion token).' },
     { name: '--lk-duration-fast', default: '180ms', description: 'Hover tint and slide duration for clickable items and triggers.' },
   ],

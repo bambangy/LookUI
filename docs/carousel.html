@@ -4,6 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LookUI — Carousel</title>
+  <meta name="description" content="lkCarousel(el, opts) — slide navigation with autoplay, swipe and seamless loop" />
+  <link rel="canonical" href="https://bambangy.github.io/LookUI/docs/carousel.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LookUI" />
+  <meta property="og:title" content="LookUI — Carousel" />
+  <meta property="og:description" content="lkCarousel(el, opts) — slide navigation with autoplay, swipe and seamless loop" />
+  <meta property="og:url" content="https://bambangy.github.io/LookUI/docs/carousel.html" />
+  <meta property="og:image" content="https://bambangy.github.io/LookUI/images/lookui.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LookUI — Carousel" />
+  <meta name="twitter:description" content="lkCarousel(el, opts) — slide navigation with autoplay, swipe and seamless loop" />
   <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png" />
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png" />
@@ -21,6 +32,8 @@
     .demo-slides .lk-carousel__slide:nth-child(4n + 2) { background: var(--lk-accent); }
     .demo-slides .lk-carousel__slide:nth-child(4n + 3) { background: var(--lk-positive); }
     .demo-slides .lk-carousel__slide:nth-child(4n + 4) { background: var(--lk-warning); }
+    .demo-stack { margin: 2rem 2rem 1rem; max-width: 320px; }
+    .demo-stack .lk-carousel__slide { height: 160px; font-size: var(--lk-text-lg); }
     .demo-async { max-width: 640px; border: var(--lk-border-width) solid var(--lk-border); border-radius: var(--lk-radius-lg); background: var(--lk-bg); }
     .demo-async .lk-carousel__slide { min-height: 13rem; display: flex; align-items: center; justify-content: center; padding: var(--lk-space-5) var(--lk-space-9) var(--lk-space-7); }
     .demo-async .lk-carousel__dot { background: var(--lk-border-strong); }
@@ -92,6 +105,22 @@
       </div>
     </div>
     <div id="output-2" class="demo-output"></div>
+  </section>
+
+  <section class="demo-section">
+    <p class="demo-section__title">Stack mode — a fanned deck of cards</p>
+    <p class="demo-sub"><code>mode: 'stack'</code> swaps the sliding track for a deck look: the front card sets the box size, the next ones peek out behind it (alternating left/right, slightly rotated), and navigating animates like swapping the top card for the next one. Tune the fan with <code>stackDepth</code> / <code>stackOffset</code> / <code>stackScale</code> / <code>stackRotate</code>.</p>
+    <div id="demo-stack" class="lk-carousel demo-slides demo-stack">
+      <div class="lk-carousel__track">
+        <div class="lk-carousel__slide">One</div>
+        <div class="lk-carousel__slide">Two</div>
+        <div class="lk-carousel__slide">Three</div>
+        <div class="lk-carousel__slide">Four</div>
+      </div>
+      <button class="lk-carousel__prev" aria-label="Previous slide"><span class="lk-icon lk-icon--chevron-left" aria-hidden="true"></span></button>
+      <button class="lk-carousel__next" aria-label="Next slide"><span class="lk-icon lk-icon--chevron-right" aria-hidden="true"></span></button>
+    </div>
+    <div id="output-stack" class="demo-output" style="margin-top: var(--lk-space-4);"></div>
   </section>
 
   <section class="demo-section">
@@ -360,7 +389,18 @@ LookDocs.render('#api', {
     },
     { name: 'lazy', type: 'boolean', default: 'true', description: 'Load content slides only around the active slide (see `preload`). `false` loads every slide at once.' },
     { name: 'preload', type: 'number', default: '1', description: 'With `lazy`, how many neighbours on each side of the active slide are loaded ahead.' },
-    { name: 'arrows / indicators', type: 'boolean', default: 'true', description: 'With `slides`, create prev/next buttons and dots when the markup has none.' },
+    { name: 'arrows / indicators', type: 'boolean', default: 'true', description: 'With `slides`, create prev/next buttons and dots when the markup has none. `false` hides them either way, even ones already in markup.' },
+    {
+      name: 'mode', type: "'slide' | 'stack'", default: "'slide'",
+      description: "'stack' renders the slides as a deck of cards: the front card sets the box size, the next ones peek out behind it (corners offset + scaled down), and navigating animates like swapping the top card for the next one. Disables loop clones and pointer/touch swipe (use arrows, dots, keys or the API). Combine with `stackDepth` / `stackOffset` / `stackScale`.",
+      examples: [{ title: 'Stack mode', run: true, code: `
+        const root = makeCarousel(container, ['One', 'Two', 'Three', 'Four', 'Five'], 'demo-stack');
+        Look.lkCarousel(root, { mode: 'stack', onChange: (i) => log('onChange', i) });` }],
+    },
+    { name: 'stackDepth', type: 'number', default: '3', description: "`mode: 'stack'` only: how many cards are visible at once, including the front one." },
+    { name: 'stackOffset', type: 'string | number', default: "'0.65rem'", description: "`mode: 'stack'` only: how far each peeking card is nudged out from the one in front of it (a number is read as px)." },
+    { name: 'stackScale', type: 'number', default: '0.06', description: "`mode: 'stack'` only: how much smaller each peeking card is scaled down relative to the one in front of it." },
+    { name: 'stackRotate', type: 'number', default: '6', description: "`mode: 'stack'` only: rotation in degrees applied per depth, alternating left/right behind the front card (depth 1, 3... one way, depth 2, 4... the other) for a fanned-deck look." },
     { name: 'loadingText', type: 'string | Node | Function', default: "'Loading…'", description: 'Content beside the default spinner while a slide (or the slide list) loads; a Node (or function returning one) replaces the whole status row.' },
   ],
 
@@ -560,6 +600,13 @@ LookDocs.render('#api', {
     onChange: (i) => { out2.textContent = 'activeIndex = ' + i + ' of ' + (c2.count - 1); },
   });
   out2.textContent = 'activeIndex = ' + c2.activeIndex + ' (started with index: 1)';
+
+  const outStack = document.getElementById('output-stack');
+  const stackCarousel = Look.lkCarousel('#demo-stack', {
+    mode: 'stack',
+    onChange: (i) => { outStack.textContent = 'activeIndex = ' + i; },
+  });
+  outStack.textContent = 'activeIndex = ' + stackCarousel.activeIndex + '  (arrows, dots and keys work; swipe is off in stack mode)';
 
   // Async content
   if (location.protocol === 'file:') document.body.classList.add('is-file');

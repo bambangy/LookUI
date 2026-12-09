@@ -4,6 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LookUI — Card</title>
+  <meta name="description" content=".lk-card — bordered, raised, dense variants" />
+  <link rel="canonical" href="https://bambangy.github.io/LookUI/docs/card.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LookUI" />
+  <meta property="og:title" content="LookUI — Card" />
+  <meta property="og:description" content=".lk-card — bordered, raised, dense variants" />
+  <meta property="og:url" content="https://bambangy.github.io/LookUI/docs/card.html" />
+  <meta property="og:image" content="https://bambangy.github.io/LookUI/images/lookui.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LookUI — Card" />
+  <meta name="twitter:description" content=".lk-card — bordered, raised, dense variants" />
   <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png" />
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png" />
@@ -275,6 +286,7 @@ LookDocs.render('#api-js', {
   options: [
     { name: 'collapsed', type: 'boolean', default: 'false', description: 'Start closed. Also read from `data-collapsed` or an existing `.lk-card--collapsed`.' },
     { name: 'chevron', type: 'boolean', default: 'true', description: 'Show the chevron at the end of the header.' },
+    { name: 'orientation', type: "'vertical' | 'horizontal'", default: "'vertical'", description: "`'horizontal'` slides the panel open sideways (width) instead of downward (height), and turns the header into a narrow side strip. Used by lkAccordion's own `orientation`." },
     { name: 'beforeToggle', type: 'Function', default: '—', description: '`(nextExpanded, { source, component })` — return `false` (or a Promise resolving `false`) to keep the card as it is. Also the cancelable DOM event `lk:before-toggle`. See [overridable events](events.html).' },
     { name: 'onOpen', type: 'Function', default: '—', description: '`(component)` after the card opens.' },
     { name: 'onClose', type: 'Function', default: '—', description: '`(reason, component)` after it closes; `reason` is `\'header\'` (user) or `\'api\'`.' },

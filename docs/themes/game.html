@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LookUI — Game theme demo</title>
+  <meta name="description" content="LookUI &quot;Game&quot; theme demo — deep navy HUD panels, saturated gold/blue/green color blocks, chunky &quot;shelf&quot;-bottom buttons that press in on tap. One extra…" />
+  <link rel="canonical" href="https://bambangy.github.io/LookUI/docs/themes/game.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LookUI" />
+  <meta property="og:title" content="LookUI — Game theme demo" />
+  <meta property="og:description" content="LookUI &quot;Game&quot; theme demo — deep navy HUD panels, saturated gold/blue/green color blocks, chunky &quot;shelf&quot;-bottom buttons that press in on tap. One extra…" />
+  <meta property="og:url" content="https://bambangy.github.io/LookUI/docs/themes/game.html" />
+  <meta property="og:image" content="https://bambangy.github.io/LookUI/images/lookui.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LookUI — Game theme demo" />
+  <meta name="twitter:description" content="LookUI &quot;Game&quot; theme demo — deep navy HUD panels, saturated gold/blue/green color blocks, chunky &quot;shelf&quot;-bottom buttons that press in on tap. One extra…" />
+  <link rel="stylesheet" href="../../dist/look.css" />
+  <link rel="stylesheet" href="../../dist/lookui-theme-game.css" />
+  <style>
+    body { margin: 0; padding: var(--lk-space-6); background: var(--lk-bg); font-family: var(--lk-font-family); }
+    .demo-stack { display: grid; gap: var(--lk-space-5); max-width: 52rem; margin: 0 auto; }
+    .demo-row { display: flex; flex-wrap: wrap; gap: var(--lk-space-3); align-items: center; }
+    .demo-grid-2 { display: grid; gap: var(--lk-space-5); grid-template-columns: 1fr 1fr; }
+    @media (max-width: 760px) { .demo-grid-2 { grid-template-columns: 1fr; } }
+    .section-title { margin: 0 0 var(--lk-space-3); font-size: var(--lk-text-sm); color: var(--lk-text-muted); text-transform: uppercase; letter-spacing: var(--lk-tracking-wide); }
+    .lk-carousel__caption { margin: var(--lk-space-2) var(--lk-space-3); font-weight: var(--lk-weight-bold); }
+  </style>
+</head>
+<body>
+  <div class="demo-stack">
+    <div class="demo-row">
+      <button class="lk-btn lk-btn--primary">Level Up</button>
+      <button class="lk-btn lk-btn--secondary">Close</button>
+      <button class="lk-btn lk-btn--outline">Remove Gear</button>
+    </div>
+    <div class="demo-row">
+      <span class="lk-badge lk-badge--secondary">#40436C</span>
+      <span class="lk-badge lk-badge--accent">#1474E0</span>
+      <span class="lk-badge">#FAC602</span>
+      <span class="lk-badge lk-badge--positive">#53CE17</span>
+      <span class="lk-chip lk-chip--accent">x2 Nebula</span>
+    </div>
+
+    <div class="lk-card">
+      <p class="section-title" style="margin: var(--lk-space-4) var(--lk-space-5) 0;">Icons</p>
+      <div class="lk-card__body demo-row">
+        <span class="lk-icon lk-icon--play-fill lk-icon--xl lk-icon--warning"></span>
+        <span class="lk-icon lk-icon--save lk-icon--xl lk-icon--accent"></span>
+        <span class="lk-icon lk-icon--shopping-cart lk-icon--xl lk-icon--primary"></span>
+        <span class="lk-icon lk-icon--heart-fill lk-icon--xl lk-icon--negative"></span>
+        <span class="lk-icon lk-icon--star-fill lk-icon--xl lk-icon--primary"></span>
+        <span class="lk-icon lk-icon--users-fill lk-icon--xl lk-icon--positive"></span>
+        <span class="lk-icon lk-icon--settings lk-icon--xl lk-icon--muted"></span>
+        <span class="lk-icon lk-icon--refresh lk-icon--xl lk-icon--info"></span>
+      </div>
+    </div>
+
+    <div class="lk-card">
+      <div class="lk-card__header"><strong class="lk-card__title">Daily tasks</strong></div>
+      <div class="lk-card__body" style="display: grid; gap: var(--lk-space-4);">
+        <div>
+          <div style="display:flex; justify-content:space-between; margin-bottom: var(--lk-space-2);">
+            <span>XP to next level</span><span>1 016 / 1 500</span>
+          </div>
+          <div class="lk-progress"><div class="lk-progress__bar" style="width: 68%;"></div></div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; margin-bottom: var(--lk-space-2);">
+            <span>Relic: Voider</span><span>5 / 10</span>
+          </div>
+          <div class="lk-progress lk-progress--positive"><div class="lk-progress__bar" style="width: 50%;"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-grid-2">
+      <div class="lk-card lk-card--primary">
+        <div class="lk-card__body">
+          <strong>Prize pool</strong>
+          <p style="margin: var(--lk-space-2) 0 0;">13 615 <span class="lk-icon lk-icon--star-fill" aria-hidden="true"></span> · +1 016 over 24h</p>
+        </div>
+      </div>
+      <div class="lk-card">
+        <div class="lk-card__body">
+          <strong>Squad online</strong>
+          <div class="lk-avatar-group" style="margin-top: var(--lk-space-3);">
+            <div class="lk-avatar"><img src="https://i.pravatar.cc/64?img=14" alt="" /></div>
+            <div class="lk-avatar"><img src="https://i.pravatar.cc/64?img=22" alt="" /></div>
+            <div class="lk-avatar"><img src="https://i.pravatar.cc/64?img=51" alt="" /></div>
+            <div class="lk-avatar">+3</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lk-card">
+      <div class="lk-card__header"><strong class="lk-card__title">Join the raid</strong></div>
+      <div class="lk-card__body">
+        <form id="game-signup" novalidate style="display: grid; gap: var(--lk-space-4);">
+          <input id="game-name" placeholder="StarNovaX" />
+          <input id="game-email" placeholder="player@example.com" />
+          <select id="game-class"></select>
+          <div><button class="lk-btn lk-btn--primary" type="submit">Get Cards</button></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="lk-card">
+      <div class="lk-card__header"><strong class="lk-card__title">Featured</strong></div>
+      <div class="lk-card__body" style="padding: 0;">
+        <div id="game-carousel"></div>
+      </div>
+    </div>
+
+    <div class="lk-card">
+      <div class="lk-card__header"><strong class="lk-card__title">Leaderboard</strong></div>
+      <div class="lk-card__body" style="padding: 0;">
+        <div id="game-table"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../dist/look.js"></script>
+  <script>
+    Look.lkCarousel('#game-carousel', {
+      slides: [
+        { html: '<img src="https://images.pexels.com/photos/159204/gran-canaria-fantasy-sand-dunes-desert-159204.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="" style="width:100%;height:16rem;object-fit:cover;display:block;"><p class="lk-carousel__caption">Relic: Voider</p>' },
+        { html: '<img src="https://images.pexels.com/photos/2156881/pexels-photo-2156881.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="" style="width:100%;height:16rem;object-fit:cover;display:block;"><p class="lk-carousel__caption">Token: Zorgon</p>' },
+        { html: '<img src="https://images.pexels.com/photos/957061/milky-way-starry-sky-night-sky-star-957061.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="" style="width:100%;height:16rem;object-fit:cover;display:block;"><p class="lk-carousel__caption">Token: Nebula</p>' },
+      ],
+      loop: true,
+      autoplay: true,
+      interval: 3500,
+    });
+
+    const gameName = Look.lkTextbox('#game-name', { label: 'Callsign', rules: ['required'], validate: true });
+    const gameEmail = Look.lkTextbox('#game-email', { label: 'Email', rules: ['required', 'email'], validate: true });
+    const gameClass = Look.lkDropdown('#game-class', {
+      label: 'Class', required: true,
+      items: [
+        { value: 'warrior', label: 'Warrior' },
+        { value: 'mage', label: 'Mage' },
+        { value: 'ranger', label: 'Ranger' },
+      ],
+    });
+    const gameForm = Look.lkValidation(gameName, gameEmail, gameClass);
+    document.getElementById('game-signup').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (gameForm.validate().hasError) return;
+      Look.lkToast({ type: 'positive', title: 'Squad up!', message: gameName.value + ' joined the raid.' });
+    });
+
+    const gameBoard = [
+      { avatar: 14, name: 'Sir Bacon', floor: 590, status: 'Active' },
+      { avatar: 22, name: 'Lord Stove', floor: 448, status: 'Active' },
+      { avatar: 51, name: 'Master Pantoise', floor: 289, status: 'Away' },
+      { avatar: 5, name: 'Duke Ferrero', floor: 124, status: 'Offline' },
+      { avatar: 8, name: 'StarNovaX', floor: 56, status: 'Active' },
+    ];
+    Look.lkTable('#game-table', {
+      dataSource: { data: gameBoard },
+      columns: [
+        { field: 'name', title: 'Name', template: (row) => '<div style="display:flex;align-items:center;gap:8px"><div class="lk-avatar lk-avatar--sm"><img src="https://i.pravatar.cc/64?img=' + row.avatar + '" alt=""></div><span>' + row.name + '</span></div>' },
+        { field: 'floor', title: 'Highest floor' },
+        { field: 'status', title: 'Status', template: (row) => '<span class="lk-badge' + (row.status === 'Active' ? ' lk-badge--positive' : row.status === 'Away' ? ' lk-badge--warning' : ' lk-badge--secondary') + '">' + row.status + '</span>' },
+      ],
+      sortable: true,
+      toolbar: ['search'],
+    });
+  </script>
+</body>
+</html>

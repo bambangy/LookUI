@@ -182,6 +182,54 @@
   transform: rotate(180deg);
 }
 
+// --- Horizontal orientation (opts.orientation: 'horizontal', or lkAccordion's) ---
+// Header becomes a narrow side strip; the panel slides open sideways (width)
+// instead of downward, via .lk-collapse--horizontal.
+
+.lk-card--horizontal {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+
+  > .lk-card__header--toggle {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 10rem;
+    text-align: center;
+    border-bottom: 0;
+    border-right: var(--lk-border-width) solid var(--lk-border);
+
+    // The base rule's title/chevron grid is a row layout - plain flow suits
+    // a narrow vertical strip better.
+    &:has(> .lk-card__subtitle):has(> .lk-card__chevron) {
+      display: flex;
+      flex-direction: column;
+    }
+  }
+
+  &.lk-card--collapsed > .lk-card__header--toggle {
+    border-right-color: transparent;
+  }
+
+  > .lk-card__header .lk-card__chevron {
+    margin-left: 0;
+    margin-top: var(--lk-space-2);
+    transform: rotate(-90deg);
+  }
+
+  &.lk-card--collapsible:not(.lk-card--collapsed) > .lk-card__header .lk-card__chevron {
+    transform: rotate(90deg);
+  }
+
+  > .lk-card__collapse {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lk-card--collapsible > .lk-card__header--toggle,
   .lk-card__chevron {
