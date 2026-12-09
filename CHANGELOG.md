@@ -7,6 +7,8 @@ Documentation: https://bambangy.github.io/LookUI/docs/
 
 ## [Unreleased]
 
+## [0.5.1] — 2026-12-09
+
 ### Added
 
 - `lkTree`: `lines` option draws dotted guide lines connecting each node to its parent and
