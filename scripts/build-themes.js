@@ -11,6 +11,7 @@ import * as sass from 'sass';
 import postcss from 'postcss';
 import autoprefixer from 'autoprefixer';
 import cssnano from 'cssnano';
+import cssnanoDefaultPreset from 'cssnano/presets/default';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const themesDir = resolve(root, 'src/scss/themes');
@@ -35,7 +36,7 @@ for (const file of files) {
   writeFileSync(outPath, banner + result.css);
   console.log(`dist/lookui-theme-${name}.css written`);
 
-  const minified = await postcss([cssnano({ preset: ['default', { svgo: false }] })])
+  const minified = await postcss([cssnano({ preset: cssnanoDefaultPreset })])
     .process(result.css, { from: outPath, to: `lookui-theme-${name}.min.css` });
   const minOutPath = resolve(distDir, `lookui-theme-${name}.min.css`);
   writeFileSync(minOutPath, banner + minified.css);
