@@ -4,6 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LookUI — Composable Tree</title>
+  <meta name="description" content="Look.lkTree(target, opts) — nested data as an accessible tree view: selection, tri-state checkboxes, lazy loading, filter" />
+  <link rel="canonical" href="https://bambangy.github.io/LookUI/docs/composable-tree.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LookUI" />
+  <meta property="og:title" content="LookUI — Composable Tree" />
+  <meta property="og:description" content="Look.lkTree(target, opts) — nested data as an accessible tree view: selection, tri-state checkboxes, lazy loading, filter" />
+  <meta property="og:url" content="https://bambangy.github.io/LookUI/docs/composable-tree.html" />
+  <meta property="og:image" content="https://bambangy.github.io/LookUI/images/lookui.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LookUI — Composable Tree" />
+  <meta name="twitter:description" content="Look.lkTree(target, opts) — nested data as an accessible tree view: selection, tri-state checkboxes, lazy loading, filter" />
   <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png" />
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png" />
@@ -28,9 +39,10 @@
     <p style="color: var(--lk-text-muted); margin-bottom: var(--lk-space-4);">
       Built from a plain nested <code>items</code> array. <code>selectable: 'single'</code> highlights one row at a
       time and fires <code>onChange</code>; <code>icons</code> sets the default branch/leaf glyph (a node's own
-      <code>icon</code> field wins). Try the keyboard: Up/Down/Home/End move, Right expands (or enters the first
-      child), Left collapses (or goes to the parent), Enter selects + <code>onAction</code>, and typing jumps to a
-      matching label.
+      <code>icon</code> field wins). <code>lines: true</code> draws the dotted guide lines connecting each node to its
+      parent and siblings, like a file-explorer tree. Try the keyboard: Up/Down/Home/End move, Right expands (or
+      enters the first child), Left collapses (or goes to the parent), Enter selects + <code>onAction</code>, and
+      typing jumps to a matching label.
     </p>
     <div class="lk-grid lk-grid--cols-1 lk-grid--cols-md-2" style="gap: var(--lk-space-5); align-items: start;">
       <div id="tree-basic" style="max-width: 22rem;"></div>
@@ -141,6 +153,7 @@ LookDocs.render('#api', {
     { name: 'template', type: 'Function', default: '—', description: '`(node, { component, filter }) => Node | text` replaces the default label (plain text/Node only, never HTML).' },
     { name: 'filterFn', type: 'Function', default: '—', description: '`(node, text) => boolean` replaces the default case-insensitive "text contains" match used by `filter()`.' },
     { name: 'icons', type: '{ branch?, leaf? }', default: '—', description: 'Default icon name per node kind; a node\'s own `icon` field wins.' },
+    { name: 'lines', type: 'boolean', default: 'false', description: 'Draw dotted guide lines connecting each node to its parent and siblings, like a file-explorer tree.' },
     { name: 'dense', type: 'boolean', default: 'false', description: 'Compact row height.' },
     {
       name: 'height', type: "string | number | 'fill'", default: '— (grows with content)',
@@ -247,6 +260,7 @@ LookDocs.render('#api', {
   Look.lkTree('#tree-basic', {
     selectable: 'single',
     icons: { branch: 'folder', leaf: 'file' },
+    lines: true,
     expandDepth: 1,
     items: [
       { text: 'src', children: [

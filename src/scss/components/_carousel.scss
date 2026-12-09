@@ -122,6 +122,17 @@
   &__prev { left: var(--lk-space-3); }
   &__next { right: var(--lk-space-3); }
 
+  // opts.arrows: false / opts.indicators: false - hides them even if the
+  // markup already had its own prev/next buttons or indicators.
+  &--no-arrows &__prev,
+  &--no-arrows &__next {
+    display: none;
+  }
+
+  &--no-indicators &__indicators {
+    display: none;
+  }
+
   // --- Indicators ---
   // Overlaid on the bottom of the slides so the arrows stay vertically centered
   // on the slide area and no extra strip is added below.
@@ -195,10 +206,78 @@
 
     &--active { width: 1rem; }
   }
+
+  // --- Stack mode (opts.mode: 'stack') ---
+  // The front card sits in normal flow (sets the box size); peeking cards behind it
+  // are absolutely positioned over the same box, nudged up/sideways and fanned out
+  // with an alternating rotation (depth 1, 3, 5... one way, depth 2, 4, 6... the
+  // other) so the deck reads as a loosely fanned stack of cards rather than a single
+  // flat pile. Navigating re-paints every slide's --lk-stack-depth/--lk-stack-sign,
+  // which is all a CSS transition needs to animate the whole deck - the "next" card
+  // settles from depth 1 into the flat front position while the old front card is
+  // swapped to the back of the fan (and past the visible depth, faded out).
+  &--stack {
+    --lk-stack-total: 3;
+    --lk-stack-offset: 0.9rem;
+    --lk-stack-scale: 0.06;
+    --lk-stack-rotate: 6deg;
+
+    // Peeking cards are meant to leak past the front card's edges.
+    overflow: visible;
+
+    .lk-carousel__track {
+      position: relative;
+      transform: none;
+      transition: none;
+      touch-action: auto;
+    }
+
+    .lk-carousel__slide {
+      flex: none;
+      width: 100%;
+      transform-origin: 50% 100%;
+      transition:
+        transform var(--lk-carousel-duration) var(--lk-carousel-easing),
+        opacity var(--lk-carousel-duration) var(--lk-carousel-easing);
+      transform:
+        translate(
+          calc(var(--lk-stack-sign, 1) * var(--lk-stack-depth, 0) * var(--lk-stack-offset)),
+          calc(var(--lk-stack-depth, 0) * var(--lk-stack-offset) * -0.6)
+        )
+        rotate(calc(var(--lk-stack-sign, 1) * var(--lk-stack-depth, 0) * var(--lk-stack-rotate)))
+        scale(calc(1 - var(--lk-stack-depth, 0) * var(--lk-stack-scale)));
+      z-index: calc(var(--lk-stack-total) - var(--lk-stack-depth, 0));
+      box-shadow: var(--lk-shadow-md);
+      border-radius: var(--lk-radius-lg);
+
+      &[data-stack-front] {
+        position: relative;
+        transform: none;
+        z-index: var(--lk-stack-total);
+      }
+
+      &:not([data-stack-front]) {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      &--stack-hidden {
+        opacity: 0;
+      }
+    }
+  }
+
+  &--stack-instant .lk-carousel__slide {
+    transition: none;
+  }
 }
 
+// Reduced motion shortens the slide instead of cutting it to ~0 - a 1ms jump
+// still reads as a blink (no visible motion), which is what reduced motion
+// actually asks to avoid; it only wants large/parallax-y motion toned down.
 @media (prefers-reduced-motion: reduce) {
   .lk-carousel {
-    --lk-carousel-duration: 1ms;
+    --lk-carousel-duration: 150ms;
   }
 }

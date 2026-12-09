@@ -26,6 +26,7 @@
 }
 
 .lk-list-item {
+  position: relative;
   color: var(--lk-text);
 
   // --- Legacy leaf support (direct sections in item) ---
@@ -85,6 +86,30 @@
     align-items: center;
     flex-shrink: 0;
     margin-left: auto;
+  }
+
+  // Overlay badges pinned to the item's own corners (e.g. a rating top-right,
+  // a counter bottom-right) - independent of __start/__content/__end's normal
+  // flex flow. The item (branch or leaf) is already position: relative.
+  &__corner-top,
+  &__corner-bottom {
+    position: absolute;
+    right: var(--lk-space-2);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--lk-space-1);
+    font-size: var(--lk-text-xs);
+    line-height: 1;
+    color: var(--lk-text-muted);
+    pointer-events: none;
+  }
+
+  &__corner-top {
+    top: var(--lk-space-1);
+  }
+
+  &__corner-bottom {
+    bottom: var(--lk-space-1);
   }
 
   &__label {
@@ -189,38 +214,20 @@
   }
 }
 
+// Sliding is the shared .lk-collapse utility (same recipe as lkCard/lkAccordion):
+// lkList wraps the <ul class="lk-list-submenu"> in .lk-collapse > .lk-collapse__inner
+// (a <ul> can't be a grid track itself), so nesting "just works" - a submenu
+// opening inside an already-animating ancestor is never clipped, since each
+// level's intrinsic height is recomputed live instead of interpolated from a
+// JS-measured pixel value.
+.lk-list-submenu-collapse .lk-list-item {
+  border-top: 0;
+}
+
 .lk-list-submenu {
-  --lk-submenu-h: 0px;
   // Indent so first-level children line up with the parent's label
   // (item padding + start icon + gap).
   padding-left: calc(var(--lk-space-4) + var(--lk-space-3));
-  max-height: var(--lk-submenu-h);
-  overflow: hidden;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-6px) scaleY(0.97);
-  transform-origin: top center;
-  transition:
-    max-height var(--lk-duration-slow) var(--lk-easing-in-out),
-    opacity var(--lk-duration-base) var(--lk-easing-out),
-    transform var(--lk-duration-base) var(--lk-easing-spring),
-    visibility 0s linear var(--lk-duration-slow);
-
-  .lk-list-item {
-    border-top: 0;
-  }
-}
-
-.lk-list-item--open > .lk-list-submenu,
-.lk-list-submenu--open {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0) scaleY(1);
-  transition:
-    max-height var(--lk-duration-slow) var(--lk-easing-in-out),
-    opacity var(--lk-duration-base) var(--lk-easing-out),
-    transform var(--lk-duration-base) var(--lk-easing-spring),
-    visibility 0s;
 }
 
 // Header / subheader for grouping
@@ -234,7 +241,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lk-list-submenu,
   .lk-list-item__trigger,
   .lk-list-item__caret {
     transition-duration: 1ms !important;

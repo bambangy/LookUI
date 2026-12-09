@@ -114,6 +114,25 @@
   }
 }
 
+.lk-org__initials {
+  font-size: var(--lk-text-xs);
+  font-weight: var(--lk-weight-semibold);
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+// --- Per-node accent color (opts.colorField) ----------------------------------------------
+
+.lk-org__card--accent {
+  border-left-width: var(--lk-border-width-2, 2px);
+  border-left-color: var(--lk-org-accent);
+
+  .lk-org__media {
+    background: color-mix(in srgb, var(--lk-org-accent) 18%, var(--lk-bg-muted, var(--lk-bg)));
+    color: var(--lk-org-accent);
+  }
+}
+
 .lk-org__text {
   min-width: 0;
 }
@@ -184,9 +203,11 @@
 
 .lk-org__toggle {
   position: absolute;
-  bottom: calc(-1 * var(--lk-space-3));
+  // Floats on the branch point, halfway down the connector gap (not flush against
+  // the card) - combines a % of the gap with a % of the toggle's own size.
+  top: 100%;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, calc(var(--lk-org-gap-y) / 2 - 50%));
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -221,18 +242,32 @@
 }
 
 .lk-org__children {
+  position: relative;
   display: flex;
   justify-content: center;
 }
 
-// Horizontal bar connecting siblings: each child draws a trimmed segment of it, at the
-// very top of its own reserved gap (= its parent's card-bottom, since nothing sits
-// between a card and its children row) — combined they span first-child-center to
-// last-child-center without any JS measuring the row's width.
-.lk-org__children > .lk-org__node::before {
+// Trunk: a single line from the parent's card-bottom down to the branch point,
+// halfway through the reserved gap - shared by every child instead of each one
+// drawing its own, so there's visible breathing room before anything branches.
+.lk-org__children:not(:empty)::before {
   content: '';
   position: absolute;
   top: 0;
+  left: 50%;
+  width: var(--lk-border-width-2, 2px);
+  height: calc(var(--lk-org-gap-y) / 2);
+  background: var(--lk-org-line);
+  transform: translateX(-50%);
+}
+
+// Horizontal bar connecting siblings, at the branch point (halfway through the gap):
+// each child draws a trimmed segment of it — combined they span first-child-center
+// to last-child-center without any JS measuring the row's width.
+.lk-org__children > .lk-org__node::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--lk-org-gap-y) / 2);
   left: 0;
   width: 100%;
   height: var(--lk-border-width-2, 2px);
@@ -243,14 +278,14 @@
 .lk-org__children > .lk-org__node:last-child::before { width: 50%; }
 .lk-org__children > .lk-org__node:only-child::before { display: none; }
 
-// Drop-into-this-child stem: from the shared bar down to this child's own card.
+// Drop-into-this-child stem: from the branch point down to this child's own card.
 .lk-org__children > .lk-org__node::after {
   content: '';
   position: absolute;
-  top: 0;
+  top: calc(var(--lk-org-gap-y) / 2);
   left: 50%;
   width: var(--lk-border-width-2, 2px);
-  height: var(--lk-org-gap-y);
+  height: calc(var(--lk-org-gap-y) / 2);
   background: var(--lk-org-line);
   transform: translateX(-50%);
 }

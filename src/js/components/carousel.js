@@ -70,8 +70,13 @@ function specFromSlide(slide) {
  * @param {Array|Function|Promise} [opts.slides] — slide specs ({ url | html | content | template, className, label })
  * @param {boolean} [opts.lazy]              — load slide content only near the active slide (default true)
  * @param {number}  [opts.preload]           — neighbours loaded on each side when lazy (default 1)
- * @param {boolean} [opts.arrows]            — build prev/next buttons when missing (default true with `slides`)
- * @param {boolean} [opts.indicators]        — build dots when missing (default true with `slides`)
+ * @param {boolean} [opts.arrows]            — prev/next buttons: built when missing (default true with `slides`); `false` hides them, including ones already in markup
+ * @param {boolean} [opts.indicators]        — dots: built when missing (default true with `slides`); `false` hides them, including ones already in markup
+ * @param {string}  [opts.mode]              — 'slide' (default) or 'stack': front card + peeking cards behind it, navigating swaps the front card instead of sliding a track. Disables loop clones and pointer swipe.
+ * @param {number}  [opts.stackDepth]        — stack mode: cards visible at once, including the front one (default 3)
+ * @param {string|number} [opts.stackOffset] — stack mode: per-depth offset of each peeking card (CSS length or px number, default '0.65rem')
+ * @param {number}  [opts.stackScale]        — stack mode: per-depth scale-down of each peeking card (default 0.06)
+ * @param {number}  [opts.stackRotate]       — stack mode: per-depth rotation in degrees, alternating left/right behind the front card, fanned-deck style (default 6)
  * @param {string}  [opts.loadingText]       — text beside the spinner while content loads (default common.loading)
  * @param {string}  [opts.retryText]         — Retry caption (default common.retry)
  * @param {string}  [opts.errorText]         — error message when the failure has none
@@ -90,7 +95,9 @@ export function lkCarousel(el, opts = {}) {
   const fromOptions  = opts.slides != null;
   const loop         = opts.loop !== false;
   const interval     = opts.interval || 5000;
-  const swipe        = opts.swipe !== false;
+  const stackMode    = opts.mode === 'stack';
+  const stackDepth   = Number.isFinite(opts.stackDepth) ? Math.max(1, Math.trunc(opts.stackDepth)) : 3;
+  const swipe        = opts.swipe !== false && !stackMode;
   const keyboard     = opts.keyboard !== false;
   const pauseOnHover = opts.pauseOnHover !== false;
   const lazy         = opts.lazy !== false;
@@ -109,9 +116,25 @@ export function lkCarousel(el, opts = {}) {
     node.prepend(track);
     built.push(track);
   }
+  const wantArrows = opts.arrows !== false;
+  const wantIndicators = opts.indicators !== false;
+  // Hide arrows/dots unconditionally with arrows: false / indicators: false -
+  // whether this instance built them itself or the markup already had them.
+  node.classList.toggle('lk-carousel--no-arrows', !wantArrows);
+  node.classList.toggle('lk-carousel--no-indicators', !wantIndicators);
+  node.classList.toggle('lk-carousel--stack', stackMode);
+  if (stackMode) {
+    node.style.setProperty('--lk-stack-total', String(stackDepth));
+    if (opts.stackOffset != null) {
+      node.style.setProperty('--lk-stack-offset', typeof opts.stackOffset === 'number' ? `${opts.stackOffset}px` : opts.stackOffset);
+    }
+    if (Number.isFinite(opts.stackScale)) node.style.setProperty('--lk-stack-scale', String(opts.stackScale));
+    if (Number.isFinite(opts.stackRotate)) node.style.setProperty('--lk-stack-rotate', `${opts.stackRotate}deg`);
+  }
+
   let prevBtn = qs('.lk-carousel__prev', node);
   let nextBtn = qs('.lk-carousel__next', node);
-  if (fromOptions && opts.arrows !== false) {
+  if (fromOptions && wantArrows) {
     const arrow = (cls, label, icon) => {
       const b = make('button', `${cls} lk-btn lk-btn--ghost`, { type: 'button', 'aria-label': label });
       b.innerHTML = `<span class="lk-icon lk-icon--${icon}" aria-hidden="true"></span>`;
@@ -123,7 +146,7 @@ export function lkCarousel(el, opts = {}) {
     if (!nextBtn) { nextBtn = arrow('lk-carousel__next', tx.t('next'), 'chevron-right'); builtNext = true; }
   }
   let indicators = qs('.lk-carousel__indicators', node);
-  if (!indicators && fromOptions && opts.indicators !== false) {
+  if (!indicators && fromOptions && wantIndicators) {
     indicators = make('div', 'lk-carousel__indicators');
     node.appendChild(indicators);
     built.push(indicators);
@@ -166,7 +189,7 @@ export function lkCarousel(el, opts = {}) {
 
   function addClones() {
     removeClones();
-    useClones = loop && count > 1;
+    useClones = loop && count > 1 && !stackMode;
     offset = useClones ? 1 : 0;
     if (!useClones) return;
     clones = [makeClone(slides[count - 1]), makeClone(slides[0])];
@@ -306,11 +329,31 @@ export function lkCarousel(el, opts = {}) {
   // --- Rendering ---------------------------------------------------------------
 
   function setTrack(pos, instant) {
+    if (stackMode) { paintStack(instant); return; }
     if (instant) track.classList.add('lk-carousel__track--instant');
     track.style.transform = `translate3d(${-pos * 100}%, 0, 0)`;
     if (instant) {
       void track.offsetWidth; // commit the jump before transitions come back
       track.classList.remove('lk-carousel__track--instant');
+    }
+  }
+
+  // Stack mode: position every slide by its depth behind the active ("front") one.
+  // Depth 1, 3, 5... fan one way and depth 2, 4, 6... fan the other, so the deck
+  // reads as a messy fanned stack rather than a single pile dead behind the front card.
+  function paintStack(instant) {
+    if (instant) node.classList.add('lk-carousel--stack-instant');
+    slides.forEach((slide, i) => {
+      const rel = loop ? (((i - current) % count) + count) % count : i - current;
+      const visible = rel >= 0 && rel < stackDepth;
+      slide.toggleAttribute('data-stack-front', rel === 0);
+      slide.classList.toggle('lk-carousel__slide--stack-hidden', !visible);
+      slide.style.setProperty('--lk-stack-depth', String(visible ? rel : stackDepth));
+      slide.style.setProperty('--lk-stack-sign', rel % 2 === 0 ? '1' : '-1');
+    });
+    if (instant) {
+      void node.offsetWidth; // commit the jump before transitions come back
+      node.classList.remove('lk-carousel--stack-instant');
     }
   }
 
@@ -653,7 +696,15 @@ export function lkCarousel(el, opts = {}) {
     track.classList.remove('lk-carousel__track--instant');
     track.style.transform = '';
     built.forEach((n) => n.remove());
-    node.classList.remove('lk-carousel--dragging');
+    node.classList.remove('lk-carousel--dragging', 'lk-carousel--stack', 'lk-carousel--stack-instant', 'lk-carousel--no-arrows', 'lk-carousel--no-indicators');
+    node.style.removeProperty('--lk-stack-total');
+    node.style.removeProperty('--lk-stack-offset');
+    node.style.removeProperty('--lk-stack-scale');
+    slides.forEach((s) => {
+      s.removeAttribute('data-stack-front');
+      s.classList.remove('lk-carousel__slide--stack-hidden');
+      s.style.removeProperty('--lk-stack-depth');
+    });
     if (addedRootClass) node.classList.remove('lk-carousel');
   };
 

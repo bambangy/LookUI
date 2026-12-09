@@ -4,6 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LookUI — Accordion</title>
+  <meta name="description" content="lkAccordion(el, opts) — a group of collapsible lkCard panels, single or multiple open" />
+  <link rel="canonical" href="https://bambangy.github.io/LookUI/docs/accordion.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LookUI" />
+  <meta property="og:title" content="LookUI — Accordion" />
+  <meta property="og:description" content="lkAccordion(el, opts) — a group of collapsible lkCard panels, single or multiple open" />
+  <meta property="og:url" content="https://bambangy.github.io/LookUI/docs/accordion.html" />
+  <meta property="og:image" content="https://bambangy.github.io/LookUI/images/lookui.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LookUI — Accordion" />
+  <meta name="twitter:description" content="lkAccordion(el, opts) — a group of collapsible lkCard panels, single or multiple open" />
   <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png" />
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png" />
@@ -86,6 +97,14 @@
   </section>
 
   <section class="demo-section">
+    <p class="demo-section__title">Horizontal orientation</p>
+    <p style="color: var(--lk-text-muted); margin-bottom: var(--lk-space-4);">
+      Panels sit side by side; the open one expands to fill the remaining row.
+    </p>
+    <div id="acc-horizontal" style="height: 16rem;"></div>
+  </section>
+
+  <section class="demo-section">
     <p class="demo-section__title">Guard — veto a close with <code>beforeToggle</code></p>
     <p style="color: var(--lk-text-muted); margin-bottom: var(--lk-space-4);">
       The "Terms" panel below refuses to close while its checkbox is unchecked — <code>beforeToggle</code> returns
@@ -164,6 +183,10 @@ LookDocs.render('#api', {
         ['flush', 'No outer frame at all, only a divider between items (alias: `flush: true`).'],
       ],
     },
+    {
+      name: 'orientation', type: "'vertical' | 'horizontal'", default: "'vertical'",
+      description: "`'horizontal'` lays panels side by side instead of stacking them — each header becomes a narrow side strip, and the open panel's body slides open sideways (width) and expands to fill the remaining row.",
+    },
     { name: 'chevron', type: 'boolean', default: 'true', description: 'Show the rotating chevron on each header (forwarded to every lkCard).' },
     { name: 'dense', type: 'boolean', default: 'false', description: 'Compact header/body padding and text size.' },
     { name: 'onChange', type: 'Function', default: '—', description: '`(openIds, { source, component, item, opened, closed })` after a user toggle (or an API call) goes through. `source` is `\'click\'`, `\'key\'` or `\'api\'`; `item` is the panel that was directly acted on, `opened`/`closed` list every panel that changed (siblings included in single mode). Assigning `value` is silent.' },
@@ -240,6 +263,18 @@ LookDocs.render('#api', {
   Look.lkAccordion('#acc-v-separated', { items: three() });
   Look.lkAccordion('#acc-v-bordered', { items: three(), variant: 'bordered' });
   Look.lkAccordion('#acc-v-flush', { items: three(), variant: 'flush' });
+
+  // --- Horizontal orientation ---
+  Look.lkAccordion('#acc-horizontal', {
+    orientation: 'horizontal',
+    variant: 'bordered',
+    items: [
+      { title: 'Spring', content: 'Mild and blooming.', open: true },
+      { title: 'Summer', content: 'Hot and sunny.' },
+      { title: 'Autumn', content: 'Cool and colorful.' },
+      { title: 'Winter', content: 'Cold and quiet.' },
+    ],
+  });
 
   // --- Guard: veto a close ---
   const guardOut = document.getElementById('acc-guard-out');

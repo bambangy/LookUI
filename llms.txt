@@ -1,0 +1,104 @@
+# LookUI
+
+> Vanilla JS + CSS UI library (`@lookui/core`, npm org `lookui`). No framework, no runtime
+> dependencies. Everything is a plain factory function returning `{ el, destroy(), ... }`, or a
+> standalone `lk-` CSS class — safe to use from any stack (plain HTML, React, Vue, server-rendered
+> fragments) and to generate code against without guessing an API shape.
+
+Three kinds of surface, always reached through the global `window.Look` (UMD) or named ESM exports:
+1. **Element-bound components** — `Look.lkTextbox(el, opts)` etc. — enhance an existing DOM node.
+2. **Composables** — `Look.lkDialog(opts)`, `Look.lkTable(target, opts)` etc. — build their own DOM,
+   no markup required first.
+3. **CSS utilities/layout** — `lk-*` classes that work with zero JS (grid, flex, spacing, page shell).
+
+Read `CLAUDE.md` at the repo root first — it is the authoritative, continuously maintained
+reference (conventions, naming rules, full component/composable index, release status). Everything
+below just points into it and into the live docs site, which has a runnable example and a full
+generated API reference (options/properties/methods/events/guards/texts/classes/tokens) for every
+entry.
+
+Docs site base: https://bambangy.github.io/LookUI/docs/ (same files as `docs/*.html` in this repo —
+read the `.html` source directly if you don't have network access; each page's API reference is
+built from a plain JS object literal near the bottom of the file, e.g. `docs/textbox.html`).
+
+## Start here
+
+- [CLAUDE.md](CLAUDE.md): single source of truth — project overview, the frozen callback/guard/i18n
+  conventions (§0/§0b), naming rules, file layout, and the full implemented-components index. Read
+  this before writing or editing any library code.
+- [docs/index.html](https://bambangy.github.io/LookUI/docs/index.html): component/composable
+  launcher — card grid linking every docs page below.
+- [docs/interactive-cookbook.html](https://bambangy.github.io/LookUI/docs/interactive-cookbook.html):
+  end-to-end recipes combining multiple components (forms, grids, dashboards).
+- [docs/events.html](https://bambangy.github.io/LookUI/docs/events.html): the `onX`/`beforeX` guard
+  convention in depth — read before wiring any callback or veto.
+- [docs/validation.html](https://bambangy.github.io/LookUI/docs/validation.html): `rules`,
+  `validate()`, async rules, server-error mapping — shared by every form component.
+- [docs/localization.html](https://bambangy.github.io/LookUI/docs/localization.html): `Look.i18n`,
+  per-component `text` option, locale switching — every user-facing string goes through this.
+- [docs/layout.html](https://bambangy.github.io/LookUI/docs/layout.html): the CSS-only utility/layout
+  system (grid, flex, spacing, alignment, display, responsive helpers, page shell, content/e-commerce
+  patterns) — grouped by function with live examples; no JS involved.
+- [docs/tokens.html](https://bambangy.github.io/LookUI/docs/tokens.html): every `--lk-*` design
+  token (color, spacing, radius, type, motion) with defaults.
+- [docs/theming.html](https://bambangy.github.io/LookUI/docs/theming.html) /
+  [docs/customize.html](https://bambangy.github.io/LookUI/docs/customize.html) /
+  [docs/themes.html](https://bambangy.github.io/LookUI/docs/themes.html): overriding tokens, writing
+  a custom theme file, and the ready-made drop-in themes (Candy, Frosted, Stark, Skeuo, Snug).
+- [docs/migration.html](https://bambangy.github.io/LookUI/docs/migration.html): breaking changes
+  between versions (pre-1.0 — check before upgrading generated code).
+
+## Form components (element-bound, `src/js/components/`)
+
+docs/textbox.html, docs/dropdown.html, docs/checkbox.html, docs/radio.html, docs/switch.html,
+docs/phone.html, docs/textpop.html, docs/upload.html, docs/number.html, docs/time.html,
+docs/color.html, docs/segmented.html, docs/autocomplete.html, docs/taginput.html, docs/editor.html
+
+## Interactive / display components (element-bound)
+
+docs/button.html, docs/modal.html, docs/carousel.html, docs/slider.html, docs/tooltip.html,
+docs/rating.html, docs/chip.html, docs/card.html, docs/accordion.html, docs/list.html,
+docs/pagination.html, docs/progress.html, docs/splitter.html, docs/tabs.html,
+docs/breadcrumbs.html (CSS-only), docs/avatar.html (CSS-only), docs/badge.html (CSS-only),
+docs/bar.html (CSS-only), docs/spinner.html (CSS-only), docs/timeline.html (CSS-only),
+docs/icon.html
+
+## Composables (`src/js/composables/`, build their own DOM)
+
+docs/composable-date.html (lkDate), docs/composable-dialog.html (lkDialog), docs/composable-toast.html
+(lkToast), docs/composable-loading.html (lkLoading), docs/composable-inner-loading.html
+(lkInnerLoading), docs/composable-ping-badge.html (lkPingBadge), docs/composable-popup-proxy.html
+(lkPopupProxy), docs/composable-shimmer.html (lkShimmer), docs/composable-storage.html (lkStorage),
+docs/table.html (lkTable), docs/toolbar.html (lkToolbar), docs/validation.html (lkValidation),
+docs/composable-tree.html (lkTree),
+docs/composable-menu.html (lkMenu), docs/composable-org.html (lkOrg), docs/composable-form.html
+(lkForm), docs/composable-stepper.html (lkStepper), docs/composable-drawer.html (lkDrawer),
+docs/composable-floating.html (lkFloating), docs/composable-clipboard.html (lkClipboard),
+docs/composable-hotkeys.html (lkHotkeys), docs/composable-theme.html (lkTheme),
+docs/textpop.html (lkTextPop — lookup overlay, used standalone or inside lkTable)
+
+## Data helper
+
+docs/datasource.html (lkDataSource / createDataSource — reactive data container: filter/sort/paging,
+CRUD, events, optional remote transport; backs lkTable, lkTree, lkAutocomplete, lkTextPop).
+
+## Reliable usage checklist for generated code
+
+- Resolve/attach: element-bound components take `(el, opts = {})`; always keep the returned handle
+  and call `.destroy()` when the element is removed/unmounted — nothing cleans up on its own.
+- Reading a value back: most components expose `.value` (get/set, **silent** on set) — never guess a
+  method name like `.getValue()` unless the component's own doc page lists it.
+- Reacting to user input: use the `onChange(value, ctx)` callback passed in `opts`, where
+  `ctx = { source, component, ... }`; don't rely on native DOM events unless the component's doc page
+  says it also dispatches one.
+- Vetoing/overriding an action: use `beforeX` options (`beforeChange`, `beforeClose`, …) — return
+  `false` to cancel, a Promise to wait, or a new value to replace the payload. See
+  [docs/events.html](https://bambangy.github.io/LookUI/docs/events.html).
+- User-facing strings: pass `opts.text` or rely on `Look.i18n` — never hard-code a label/placeholder
+  in generated app code when the component already exposes a text key for it.
+- Styling: prefer the component's own options/modifiers and the `lk-*` utility classes in
+  [docs/layout.html](https://bambangy.github.io/LookUI/docs/layout.html) over custom CSS; every
+  design token is a `--lk-*` custom property (see `docs/tokens.html`), never a hard-coded color/space.
+- When unsure whether an option/method/event exists, check that component's docs page — the rendered
+  API reference there is generated straight from the same spec object a human would read, with every
+  option's type, default and example, so it is authoritative over guessing from naming patterns.

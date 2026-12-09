@@ -87,6 +87,7 @@ function renderStatusTemplate(target, spec) {
  * @param {Function} [opts.template]       — (node, { component, filter }) => Node | text (never HTML)
  * @param {Function} [opts.filterFn]       — (node, text) => boolean replacing the default "text contains" match
  * @param {{branch?: string, leaf?: string}} [opts.icons] — default icon names
+ * @param {boolean}  [opts.lines]          — draw dotted guide lines connecting each node to its parent/siblings
  * @param {boolean}  [opts.dense]
  * @param {string|number} [opts.height]    — fixed height (scrolls internally); `'fill'` stretches to
  *   100% of the parent's height instead (the parent must actually constrain that height).
@@ -134,6 +135,7 @@ export function lkTree(target, opts = {}) {
   const rootEl = document.createElement('div');
   rootEl.className = 'lk-tree';
   if (o.dense) rootEl.classList.add('lk-tree--dense');
+  if (o.lines) rootEl.classList.add('lk-tree--lines');
   const listEl = document.createElement('ul');
   listEl.className = 'lk-tree__list';
   listEl.setAttribute('role', 'tree');
@@ -177,6 +179,30 @@ export function lkTree(target, opts = {}) {
   const isBranch = (rec) => rec.children.length > 0 || (rec.lazy && !rec.loaded);
   const kids = (rec) => (rec ? rec.children : roots);
   const enabledNow = () => !rootEl.classList.contains('lk-disabled');
+  const isLastSibling = (rec) => { const list = kids(rec.parent); return !list.length || list[list.length - 1] === rec; };
+
+  // Guide lines (opts.lines): one span per ancestor (root-most first) plus a final
+  // "elbow" span connecting straight to this row. An ancestor keeps its vertical
+  // line running through descendant rows only while it still has a following
+  // sibling of its own (otherwise its trunk already closed off above).
+  function buildGuides(rec) {
+    const wrap = document.createElement('span');
+    wrap.className = 'lk-tree__guides';
+    wrap.setAttribute('aria-hidden', 'true');
+    const ancestors = [];
+    for (let p = rec.parent; p; p = p.parent) ancestors.unshift(p);
+    ancestors.forEach((anc) => {
+      const g = document.createElement('span');
+      g.className = 'lk-tree__guide';
+      if (!isLastSibling(anc)) g.classList.add('lk-tree__guide--line');
+      wrap.appendChild(g);
+    });
+    const elbow = document.createElement('span');
+    elbow.className = 'lk-tree__guide lk-tree__guide--elbow';
+    if (isLastSibling(rec)) elbow.classList.add('lk-tree__guide--last');
+    wrap.appendChild(elbow);
+    return wrap;
+  }
 
   // --- Model ------------------------------------------------------------------------
   function normalizeRaw(raw) {
@@ -432,6 +458,8 @@ export function lkTree(target, opts = {}) {
     row.className = 'lk-tree__row';
     rec.rowEl = row;
     const branch = isBranch(rec);
+
+    if (o.lines && rec.level > 1) row.appendChild(buildGuides(rec));
 
     const toggle = document.createElement('span');
     toggle.className = 'lk-tree__toggle';

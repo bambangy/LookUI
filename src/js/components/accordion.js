@@ -31,6 +31,7 @@ let uid = 0;
  * @param {boolean}  [opts.collapsible] — allow every panel closed (default true; false keeps one open)
  * @param {number|string|Array} [opts.open] — initially open index / id / array of them
  * @param {'separated'|'bordered'|'flush'} [opts.variant] — layout (default 'separated': a gap between cards); `flush: true` is an alias for 'flush'
+ * @param {'vertical'|'horizontal'} [opts.orientation='vertical'] — 'horizontal' lays panels side by side, each sliding open sideways (a narrow header strip per panel) instead of stacking and sliding down
  * @param {boolean}  [opts.chevron]     — show the rotating chevron (default true)
  * @param {boolean}  [opts.dense]
  * @param {Function} [opts.beforeToggle] — (nextOpen, { item, source, component, reason? }) => false | Promise; also the DOM event 'lk:before-toggle'
@@ -42,11 +43,13 @@ export function lkAccordion(el, opts = {}) {
   const multiple = !!opts.multiple;
   const collapsible = opts.collapsible !== false;
   const variant = opts.flush ? 'flush' : (opts.variant || 'separated');
+  const horizontal = opts.orientation === 'horizontal';
 
   const hadClass = node.hasAttribute('class');
   const classBefore = node.getAttribute('class');
   node.classList.add('lk-accordion', `lk-accordion--${variant}`);
   if (opts.dense) node.classList.add('lk-accordion--dense');
+  if (horizontal) node.classList.add('lk-accordion--horizontal');
 
   const comp = {};
   applyBase(comp, node);
@@ -79,6 +82,7 @@ export function lkAccordion(el, opts = {}) {
     rec.card = lkCard(card, {
       collapsed: !initiallyOpen,
       chevron: opts.chevron,
+      orientation: horizontal ? 'horizontal' : 'vertical',
       beforeToggle: (next, ctx) => {
         if (rec.disabled) return false;
         // Take over: the accordion runs the guards (own + siblings) and applies the result

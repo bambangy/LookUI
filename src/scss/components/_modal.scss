@@ -271,7 +271,7 @@
 // JS exit timers (lkModal, lkDialog) wait for --lk-modal-exit-duration.
 
 .lk-modal--open .lk-modal:not(.lk-modal--calm) {
-  animation: lk-modal-pop 320ms var(--lk-easing-default) both;
+  animation: lk-modal-pop 360ms linear both;
   transition: none;
 }
 
@@ -280,16 +280,19 @@
   transition: none;
 }
 
+// Each step carries its own timing-function (applies to the segment leading
+// into the NEXT step), so the snap up is quick and the settle is soft - a
+// single eased curve across all four stops reads as mushy instead of a pop.
 @keyframes lk-modal-pop {
-  0%   { opacity: 0; transform: scale(0.7); }
-  45%  { opacity: 1; transform: scale(1.05); }
-  80%  { transform: scale(0.95); }
+  0%   { opacity: 0; transform: scale(0.65); animation-timing-function: cubic-bezier(0.17, 0.89, 0.32, 1.49); }
+  40%  { opacity: 1; transform: scale(1.08); animation-timing-function: var(--lk-easing-in-out); }
+  68%  { transform: scale(0.95); animation-timing-function: var(--lk-easing-out); }
   100% { opacity: 1; transform: scale(1); }
 }
 
 @keyframes lk-modal-slide-out {
-  from { opacity: 1; transform: translate3d(0, 0, 0); }
-  to   { opacity: 0; transform: translate3d(0, 3rem, 0); }
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to   { opacity: 0; transform: translate3d(0, 3rem, 0) scale(0.96); }
 }
 
 @keyframes lk-status-draw {

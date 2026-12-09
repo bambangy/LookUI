@@ -217,11 +217,14 @@
   .lk-drawer__body   { padding: var(--lk-space-4); }
 }
 
+// Reduced motion shortens the slide+fade instead of cutting it to ~0 - a 1ms
+// jump still reads as a blink (no visible motion), which is what reduced
+// motion actually asks to avoid; it only wants large/parallax-y motion toned down.
 @media (prefers-reduced-motion: reduce) {
   .lk-drawer--open .lk-drawer__panel,
   .lk-drawer--open .lk-drawer__backdrop,
   .lk-drawer--closing .lk-drawer__panel,
   .lk-drawer--closing .lk-drawer__backdrop {
-    animation-duration: 1ms !important;
+    animation-duration: 150ms !important;
   }
 }

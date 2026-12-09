@@ -7,6 +7,32 @@ Documentation: https://bambangy.github.io/LookUI/docs/
 
 ## [Unreleased]
 
+## [0.5.1] — 2026-12-09
+
+### Added
+
+- `lkTree`: `lines` option draws dotted guide lines connecting each node to its parent and
+  siblings, like a file-explorer tree.
+- `lkAccordion` / `lkCard`: `orientation: 'horizontal'` lays panels side by side, sliding open
+  sideways (width) instead of downward (height).
+- `lkTabs`: `hideTabs` visually hides the generated tab list while keeping it keyboard/screen-reader
+  operable; `anchors` lets custom elements elsewhere on the page (a floating icon nav, for example)
+  drive the same tab selection, matched to tabs by document order or `data-tab="name|index"`.
+- `lkSlider`: `thickness` (track thickness, number px or any CSS length; the thumb scales with it)
+  and `thumbShape: 'stick'` (a narrow vertical bar/grip instead of the default circle).
+- `lkOrg`: `colorField` tints a node card's left edge and, when it has no photo, its initials
+  avatar fallback (derived from the title) with the same accent color.
+
+### Fixed
+
+- `lkList`: nested submenus now slide with the shared `.lk-collapse` utility instead of a
+  JS-measured `max-height`, so a submenu opening inside an ancestor that is still sliding open is
+  never clipped mid-transition.
+- `lkDropdown`: the options panel is pre-measured while hidden before its first show, so it no
+  longer flashes at its unset fixed-position default (viewport top-left) for a frame.
+- `lkDate`: the time row centers its hour/minute/second selects when the AM/PM toggle is hidden
+  (`timeFormat: 24`), instead of leaving the space it would have filled empty.
+
 ## [0.5.0] — 2026-11-28
 
 ### Added
