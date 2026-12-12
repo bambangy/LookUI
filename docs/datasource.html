@@ -128,6 +128,57 @@
       </section>
 
       <!-- ================================================================== -->
+      <!-- Section 1b: No-count server paging (hasNext / hasPrevious)          -->
+      <!-- ================================================================== -->
+      <section class="demo-section">
+        <p class="demo-section__title">No-Count Server Paging — hasNext / hasPrevious</p>
+        <div class="api-notes" style="margin-top: 0; margin-bottom: var(--lk-space-5)">
+          <p>
+            Some backends never return a record count — only whether another page exists.
+            Point <code>server.paging</code> at a read response with no <code>total</code> /
+            <code>totalCount</code> / <code>count</code> but a boolean <code>hasNext</code> /
+            <code>hasMore</code> and/or <code>hasPrevious</code> / <code>hasPrev</code>, and
+            <code>ds.total</code> / <code>ds.totalPages</code> stay <code>null</code> (genuinely
+            unknown — not guessed from the page size) while <code>ds.hasNext</code> /
+            <code>ds.hasPrevious</code> report exactly what the server said. The pager below
+            switches itself to <strong>Prev/Next only</strong> — no page numbers, since there is
+            nothing to count against. This is additive: a response with a count field still works
+            exactly as before.
+          </p>
+        </div>
+
+        <div class="lk-card">
+          <div class="lk-card__body" style="padding: 0">
+            <table id="nc-table" class="lk-table" style="width: 100%">
+              <thead>
+                <tr>
+                  <th style="width: 60px">ID</th>
+                  <th>Name</th>
+                </tr>
+              </thead>
+              <tbody id="nc-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: var(--lk-space-3);
+            flex-wrap: wrap;
+            gap: var(--lk-space-2);
+          "
+        >
+          <span id="nc-info" style="font-size: var(--lk-text-sm); color: var(--lk-text-muted)"></span>
+          <ul id="nc-pagination"></ul>
+        </div>
+
+        <div id="nc-output" class="demo-output"></div>
+      </section>
+
+      <!-- ================================================================== -->
       <!-- Section 2: API reference                                           -->
       <!-- ================================================================== -->
       <section class="demo-section">
@@ -608,6 +659,59 @@ ds.toJSON();                          // full snapshot</pre
           output.textContent = `Removed: ${item.name}`;
         }
       });
+
+      // ========================================================================
+      // No-count server paging — hasNext / hasPrevious (no total at all)
+      // ========================================================================
+      (function () {
+        const ALL = Array.from({ length: 23 }, (_, i) => ({ id: i + 1, name: "Item " + (i + 1) }));
+        const ncBody = document.getElementById("nc-body");
+        const ncInfo = document.getElementById("nc-info");
+        const ncOutput = document.getElementById("nc-output");
+
+        async function fakeNoCountServer({ page, pageSize }) {
+          await new Promise((r) => setTimeout(r, 300));
+          const start = (page - 1) * pageSize;
+          // No total / totalCount / count anywhere — just whether another page exists.
+          const result = {
+            items: ALL.slice(start, start + pageSize),
+            hasNext: start + pageSize < ALL.length,
+            hasPrevious: page > 1,
+          };
+          ncOutput.textContent = `GET /api/items?page=${page}&pageSize=${pageSize} → { hasNext: ${result.hasNext}, hasPrevious: ${result.hasPrevious} }`;
+          return result;
+        }
+
+        const ncDs = Look.lkDataSource({
+          pageSize: 5,
+          server: { paging: true },
+          transport: { read: fakeNoCountServer },
+        });
+
+        const ncPager = Look.lkPagination("#nc-pagination", {
+          totalPages: null, // unknown — renders Prev/Next only
+          onChange(p) {
+            ncDs.setPage(p);
+            ncDs.load();
+          },
+        });
+
+        ncDs.subscribe((state) => {
+          ncBody.innerHTML = state.view
+            .map((r) => `<tr><td>${r.id}</td><td>${r.name}</td></tr>`)
+            .join("");
+          ncInfo.textContent =
+            "total: " + (state.total == null ? "unknown (null)" : state.total) +
+            " — page " + state.page +
+            " — hasNext: " + state.hasNext +
+            " — hasPrevious: " + state.hasPrevious;
+          ncPager.totalPages = state.totalPages; // stays null
+          ncPager.hasNext = state.hasNext;
+          ncPager.hasPrevious = state.hasPrevious;
+        });
+
+        ncDs.load();
+      })();
     </script>
     <script>
       // Tiny helpers shared by the live examples below
@@ -647,6 +751,7 @@ ds.toJSON();                          // full snapshot</pre
         notes: [
           '**Pipeline.** `items` → filter (unless `server.filter`) → `total` → sort (unless `server.sort`) → page slice (unless `server.paging`; the page is clamped to the last page) → `view`.',
           '**Read responses** may be an array, or an object with the records in `items`, `data`, `results` or `rows` (first non-empty wins) and the count in `total`, `totalCount`, `count` or `meta.total`. The server count is used as `total` only with `server.paging`.',
+          '**No-count server paging.** If `server.paging` is on and the response has none of `total` / `totalCount` / `count` / `meta.total` but *does* carry a boolean `hasNext` / `hasMore` and/or `hasPrevious` / `hasPrev` (top-level or under `meta`), `total` and `totalPages` stay **`null`** (genuinely unknown — not guessed from the page size) and `ds.hasNext` / `ds.hasPrevious` report what the server said instead. This is an additional mode on top of count-based paging, not a replacement: a response with a count field still works exactly as before, and a plain array or a count-less object with neither flag still falls back to `items.length` as `total`, unchanged. `lkPagination` (and `lkTable`\'s pager) render Prev/Next-only, driven by `hasNext`/`hasPrevious`, when `totalPages` is `null`.',
           '**Write responses** (create/update) are optional. A record is taken from `item`, `data`, `result` or the object itself and merged into the local record — e.g. to pick up a server-generated `id`.',
           '**Failed requests.** A non-2xx response rejects with `Error(body.message || "Request failed with status N")` carrying `status`, the parsed `body`, and `errors` when the body has an `errors` object (e.g. a 422 `{ errors: { field: [...] } }` — lkTable and `lkValidation().submit()` show those under the matching fields); a function transport rejects by throwing (throw `{ message, errors }` for field errors). The error is stored in `error`, emitted as `error`, passed to `hooks.onError`, and the returned promise rejects.',
         ],
@@ -912,7 +1017,7 @@ ds.toJSON();                          // full snapshot</pre
             values: [
               ['filter: true', 'Send `filter` (your rule object — keep it serializable for URL transports)'],
               ['sort: true', 'Send `sort` (`{ field, dir }` or an array)'],
-              ['paging: true', 'Send `page` and `pageSize`; use the response total'],
+              ['paging: true', 'Send `page` and `pageSize`; use the response total — or, with no count field, `hasNext` / `hasPrevious` (see notes above)'],
             ],
             examples: [{ title: 'Server paging (fake server, 400 ms)', run: true, code: `
               const ALL = Array.from({ length: 23 }, (_, i) => ({ id: i + 1, name: 'Item ' + (i + 1) }));
@@ -932,6 +1037,26 @@ ds.toJSON();                          // full snapshot</pre
               const p = Look.lkPagination(pager, { totalPages: 1, onChange: (n) => { ds.setPage(n); ds.load(); } });
               ds.subscribe((s) => { p.totalPages = s.totalPages; });
               ds.load().then(() => log('total', ds.total, '— pages', ds.totalPages));` },
+              { title: 'Server paging with hasNext/hasPrevious — no count at all', run: true, code: `
+                const ALL = Array.from({ length: 23 }, (_, i) => ({ id: i + 1, name: 'Item ' + (i + 1) }));
+                const ds = Look.lkDataSource({
+                  pageSize: 5,
+                  server: { paging: true },
+                  transport: {
+                    read: async ({ page, pageSize }) => {
+                      await wait(400);
+                      const start = (page - 1) * pageSize;
+                      // No total/totalCount/count — just whether another page exists either way.
+                      return { items: ALL.slice(start, start + pageSize), hasNext: start + pageSize < ALL.length, hasPrevious: page > 1 };
+                    },
+                  },
+                });
+                showView(ds, container);
+                const pager = container.appendChild(document.createElement('ul'));
+                // totalPages stays null → lkPagination renders Prev/Next only, driven by hasNext/hasPrevious.
+                const p = Look.lkPagination(pager, { totalPages: null, onChange: (n) => { ds.setPage(n); ds.load(); } });
+                ds.subscribe((s) => { p.totalPages = s.totalPages; p.hasNext = s.hasNext; p.hasPrevious = s.hasPrevious; });
+                ds.load().then(() => log('total', ds.total, '— totalPages', ds.totalPages, '— hasNext', ds.hasNext));` },
               { title: 'Server filter: rules are sent, not applied locally', run: true, code: `
                 const ds = Look.lkDataSource({
                   server: { filter: true },
@@ -1028,13 +1153,21 @@ ds.toJSON();                          // full snapshot</pre
                 .then(() => log('retry ok, error is', ds.error, '— rows', ds.total));` }],
           },
           {
-            name: 'total', type: 'number', readonly: true,
-            description: 'Record count after filtering (all pages). With `server.paging`, the total reported by the server.',
+            name: 'total', type: 'number | null', readonly: true,
+            description: 'Record count after filtering (all pages). With `server.paging`, the total reported by the server — or **`null`** if the response has no count field but does report `hasNext`/`hasPrevious` (see the `server` option notes above).',
             examples: [{ run: true, code: `
               const ds = Look.lkDataSource({ data: FRUITS, pageSize: 2, filter: { stock: { gt: 0 } } });
               log({ items: ds.items.length, total: ds.total, totalPages: ds.totalPages, view: ds.view.length });` }],
           },
-          { name: 'totalPages', type: 'number', readonly: true, description: '`ceil(total / pageSize)`, at least 1.' },
+          { name: 'totalPages', type: 'number | null', readonly: true, description: '`ceil(total / pageSize)`, at least 1 — or `null` when `total` is `null` (unknown, no-count server paging).' },
+          {
+            name: 'hasNext', type: 'boolean | null', readonly: true,
+            description: 'Whether a next page exists. With `server.paging` and a response `hasNext`/`hasMore` flag, that flag is reported as-is (and stays `null` until the first `load()`); otherwise derived from `page < totalPages` (`null` while `totalPages` is unknown).',
+          },
+          {
+            name: 'hasPrevious', type: 'boolean | null', readonly: true,
+            description: 'Whether a previous page exists. With `server.paging` and a response `hasPrevious`/`hasPrev` flag, that flag is reported as-is; otherwise `page > 1`.',
+          },
           { name: 'keyField', type: 'string', readonly: true, description: 'The configured key property (option `keyField`).' },
           {
             name: 'server', type: 'Object', readonly: true,

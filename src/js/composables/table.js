@@ -69,6 +69,7 @@ lkI18n.define('table', {
   'pager.label': 'Pagination',
   'pager.pageSize': 'Rows per page',
   'pager.info': '{from}–{to} of {total}',
+  'pager.unknown': 'Page {page}',
   'pager.none': 'No items',
   'resize.label': 'Resize {column} column',
   'reorder.hint': 'Press Alt+Left or Alt+Right to move this column.',
@@ -1876,6 +1877,8 @@ function createGrid(root, opts) {
       pager = lkPagination(ul, {
         totalPages: ds.totalPages,
         page: ds.page,
+        hasNext: ds.hasNext,
+        hasPrevious: ds.hasPrevious,
         maxVisible: pageCfg.maxVisible,
         onChange(p) {
           if (syncingPager) return;
@@ -1923,6 +1926,8 @@ function createGrid(root, opts) {
     syncingPager = true;
     if (pager.totalPages !== ds.totalPages) pager.totalPages = ds.totalPages;
     if (pager.page !== ds.page) pager.page = ds.page;
+    if (pager.hasNext !== ds.hasNext) pager.hasNext = ds.hasNext;
+    if (pager.hasPrevious !== ds.hasPrevious) pager.hasPrevious = ds.hasPrevious;
     syncingPager = false;
     if (pageSizeDd && String(pageSizeDd.value) !== String(ds.pageSize)) {
       // Page size changed elsewhere (e.g. ds.setPageSize) — reflect it without re-emitting
@@ -1933,11 +1938,16 @@ function createGrid(root, opts) {
 
     if (infoEl) {
       const total = ds.total;
-      const start = total ? (ds.page - 1) * ds.pageSize + 1 : 0;
-      const end = Math.min(total, ds.page * ds.pageSize);
-      infoEl.textContent = total
-        ? tx.t('pager.info', { from: localeNumber(start), to: localeNumber(end), total: localeNumber(total), count: total })
-        : tx.t('pager.none');
+      if (total == null) {
+        // Server reports hasNext/hasPrevious instead of a count: no total to show.
+        infoEl.textContent = ds.view.length ? tx.t('pager.unknown', { page: ds.page }) : tx.t('pager.none');
+      } else {
+        const start = total ? (ds.page - 1) * ds.pageSize + 1 : 0;
+        const end = Math.min(total, ds.page * ds.pageSize);
+        infoEl.textContent = total
+          ? tx.t('pager.info', { from: localeNumber(start), to: localeNumber(end), total: localeNumber(total), count: total })
+          : tx.t('pager.none');
+      }
     }
   }
 

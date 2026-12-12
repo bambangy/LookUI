@@ -145,11 +145,11 @@ function applyPaging(items, page, pageSize) {
 
 function normalizeReadResponse(raw) {
   if (Array.isArray(raw)) {
-    return { items: raw, total: raw.length };
+    return { items: raw, total: raw.length, hasNext: null, hasPrevious: null };
   }
 
   if (!isObject(raw)) {
-    return { items: [], total: 0 };
+    return { items: [], total: 0, hasNext: null, hasPrevious: null };
   }
 
   const items =
@@ -161,9 +161,23 @@ function normalizeReadResponse(raw) {
   const totalCandidates = [raw.total, raw.totalCount, raw.count, raw.meta?.total];
   const total = totalCandidates.find((v) => Number.isFinite(Number(v)));
 
+  const hasNextCandidates = [raw.hasNext, raw.hasMore, raw.meta?.hasNext, raw.meta?.hasMore];
+  const hasPreviousCandidates = [raw.hasPrevious, raw.hasPrev, raw.meta?.hasPrevious, raw.meta?.hasPrev];
+  const hasNext = hasNextCandidates.find((v) => typeof v === 'boolean') ?? null;
+  const hasPrevious = hasPreviousCandidates.find((v) => typeof v === 'boolean') ?? null;
+
+  // No total-like field: a server using hasNext/hasPrevious instead of a count means
+  // the total is genuinely unknown, not "items on this page" — leave it null rather
+  // than guessing from items.length.
+  if (total == null && (hasNext != null || hasPrevious != null)) {
+    return { items, total: null, hasNext, hasPrevious };
+  }
+
   return {
     items,
     total: total == null ? items.length : Number(total),
+    hasNext,
+    hasPrevious,
   };
 }
 
@@ -321,6 +335,8 @@ export function lkDataSource(opts = {}) {
   let loading = false;
   let error = null;
   let serverTotal = null;
+  let serverHasNext = null;
+  let serverHasPrevious = null;
   let filteredTotal = items.length;
   let batching = 0;
   let dirty = false;
@@ -338,12 +354,26 @@ export function lkDataSource(opts = {}) {
   }
 
   function getTotal() {
-    if (options.server.paging && Number.isFinite(serverTotal)) return serverTotal;
+    // Server paging without a count (hasNext/hasPrevious only): the total is
+    // genuinely unknown — null, not the current page's item count.
+    if (options.server.paging) return Number.isFinite(serverTotal) ? serverTotal : null;
     return filteredTotal;
   }
 
   function getTotalPages() {
-    return Math.max(1, Math.ceil(getTotal() / pageSize));
+    const total = getTotal();
+    return total == null ? null : Math.max(1, Math.ceil(total / pageSize));
+  }
+
+  function getHasNext() {
+    if (options.server.paging && typeof serverHasNext === 'boolean') return serverHasNext;
+    const totalPages = getTotalPages();
+    return totalPages == null ? null : page < totalPages;
+  }
+
+  function getHasPrevious() {
+    if (options.server.paging && typeof serverHasPrevious === 'boolean') return serverHasPrevious;
+    return page > 1;
   }
 
   function snapshot() {
@@ -356,6 +386,8 @@ export function lkDataSource(opts = {}) {
       pageSize,
       total: getTotal(),
       totalPages: getTotalPages(),
+      hasNext: getHasNext(),
+      hasPrevious: getHasPrevious(),
       loading,
       error,
     };
@@ -540,6 +572,8 @@ export function lkDataSource(opts = {}) {
 
   function setItems(nextItems, reason = 'set') {
     serverTotal = null;
+    serverHasNext = null;
+    serverHasPrevious = null;
     items = toArray(nextItems).map(applyParseItem);
     refresh(reason, { count: items.length });
     return api;
@@ -565,6 +599,8 @@ export function lkDataSource(opts = {}) {
     const normalized = normalizeReadResponse(result);
     items = normalized.items.map(applyParseItem);
     serverTotal = normalized.total;
+    serverHasNext = normalized.hasNext;
+    serverHasPrevious = normalized.hasPrevious;
 
     refresh('load', { params: payload, result });
     events.emit('load', { params: payload, result, state: snapshot() });
@@ -743,6 +779,8 @@ export function lkDataSource(opts = {}) {
 
   function clear(reason = 'clear') {
     serverTotal = null;
+    serverHasNext = null;
+    serverHasPrevious = null;
     items = [];
     refresh(reason);
     events.emit('clear', { state: snapshot() });
@@ -939,6 +977,20 @@ export function lkDataSource(opts = {}) {
     totalPages: {
       get() {
         return getTotalPages();
+      },
+      enumerable: true,
+    },
+    // true/false/null (unknown) — from the server's hasNext/hasMore when server.paging
+    // has no count, else derived from page/totalPages (local paging always knows both)
+    hasNext: {
+      get() {
+        return getHasNext();
+      },
+      enumerable: true,
+    },
+    hasPrevious: {
+      get() {
+        return getHasPrevious();
       },
       enumerable: true,
     },
