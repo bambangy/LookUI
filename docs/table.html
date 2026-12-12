@@ -126,6 +126,49 @@ Look.lkTable('#grid', {
 });</pre>
   </div>
 
+  <!-- 2b. No-count server paging (hasNext / hasPrevious) ------------------------------ -->
+  <section class="demo-section">
+    <p class="demo-section__title">2b — No-count server paging (hasNext / hasPrevious)</p>
+    <div class="api-notes" style="margin-top: 0; margin-bottom: var(--lk-space-5);">
+      <p>
+        Some backends never return a record count — only whether another page exists. Point
+        <code>server.paging</code> at a read response with no <code>total</code> / <code>totalCount</code> /
+        <code>count</code> but a boolean <code>hasNext</code> / <code>hasMore</code> and/or
+        <code>hasPrevious</code> / <code>hasPrev</code>, and <code>ds.total</code> / <code>ds.totalPages</code> stay
+        <code>null</code> (genuinely unknown) while <code>ds.hasNext</code> / <code>ds.hasPrevious</code> report
+        exactly what the server said. The pager below switches itself to <strong>Prev/Next only</strong> — no page
+        numbers, since there is nothing to count against. This is additive: a response with a count field still
+        renders the normal numbered pager, unchanged.
+      </p>
+    </div>
+
+    <div id="grid-nocount"></div>
+    <div id="out-nocount" class="demo-output"></div>
+  </section>
+
+  <div class="demo-usage">
+    <p class="demo-usage__title">JavaScript</p>
+    <pre>const orders = Look.lkDataSource({
+  transport: {
+    read: async ({ page, pageSize }) =&gt; {
+      const rows = await fetchOrdersPage(page, pageSize);   // server never sends a count
+      return { items: rows, hasNext: rows.length === pageSize, hasPrevious: page &gt; 1 };
+    },
+  },
+  server: { paging: true },
+  pageSize: 10,
+});
+
+Look.lkTable('#grid', {
+  dataSource: orders,
+  columns: [{ field: 'id', title: 'Order' }, { field: 'customer', title: 'Customer' }],
+  pageable: true,     // Prev/Next only — ds.totalPages is null
+});
+
+orders.total;        // null
+orders.hasNext;      // true / false, from the server</pre>
+  </div>
+
   <!-- 3. Popup editing --------------------------------------------------------------- -->
   <section class="demo-section">
     <p class="demo-section__title">3 — Popup editing</p>
@@ -399,6 +442,37 @@ grid.getColumnState();  grid.setColumnState(state);  grid.resetColumns();</pre>
     onRowClick({ row }) { outRemote.textContent = `Clicked order #${row.id} (${row.customer})`; },
   });
 
+  // --- 2b. No-count server paging (hasNext / hasPrevious) ---------------------------
+  const outNoCount = document.getElementById('out-nocount');
+  const NC_ORDERS = ORDERS.slice(0, 23);
+
+  async function fakeNoCountServer({ page, pageSize }) {
+    await new Promise((r) => setTimeout(r, 400));
+    const start = (page - 1) * pageSize;
+    const items = NC_ORDERS.slice(start, start + pageSize);
+    // No total / totalCount / count anywhere in the response — just hasNext / hasPrevious.
+    const result = { items, hasNext: start + pageSize < NC_ORDERS.length, hasPrevious: page > 1 };
+    outNoCount.textContent = `GET /api/orders?page=${page}&pageSize=${pageSize} → { hasNext: ${result.hasNext}, hasPrevious: ${result.hasPrevious} }`;
+    return result;
+  }
+
+  const noCountOrders = Look.lkDataSource({
+    keyField: 'id',
+    transport: { read: fakeNoCountServer },
+    server: { paging: true },
+    pageSize: 5,
+  });
+
+  Look.lkTable('#grid-nocount', {
+    dataSource: noCountOrders,
+    columns: [
+      { field: 'id', title: 'Order #', width: 120 },
+      { field: 'customer', title: 'Customer' },
+      { field: 'total', title: 'Total', type: 'number', width: 140, format: (v) => '$' + v.toFixed(2) },
+    ],
+    pageable: true,
+  });
+
   // --- 3. Popup editing ----------------------------------------------------------------------
   const outPopup = document.getElementById('out-popup');
   const products = [
@@ -565,6 +639,7 @@ LookDocs.render('#api', {
   notes: [
     '**Keyboard.** Sortable headers are focusable — **Enter/Space** sorts. With `selectable`, rows are focusable: **↑/↓/Home/End** move, **Space/Enter** toggles selection, **Shift+click** selects a range in multiple mode. In an inline editor **Enter** saves and **Esc** cancels. With `resizable` / `reorderable` / `rowReorder` see those options for the handle, **Alt+←/→** and grip keys.',
     '**Column / row reordering.** Everything is opt-in. The drag uses pointer events (mouse, touch, pen) with a floating ghost and a drop line that never change the layout; vetoed or cancelled drags glide back (nothing animates under `prefers-reduced-motion`). Fixed columns (selection checkbox, command columns, the row grip) keep their position in column reordering. `lkDataSource.move(from, to)` is what row reordering calls.',
+    '**No-count server paging.** `pageable` works with a `server.paging` data source that has no record count at all — a read response with no `total`/`totalCount`/`count` but a boolean `hasNext`/`hasMore` and/or `hasPrevious`/`hasPrev` (see [lkDataSource](datasource.html)). The grid\'s pager then switches itself to **Prev/Next only** (no numbered pages, since there is nothing to number against) and the info text shows “Page N” instead of a “1–10 of 64” range. This is purely additive: a response with a count field still renders the normal numbered pager, unchanged.',
     '**HTML safety.** Strings returned by `template`, `headerTemplate` and a `noRecords` function are inserted as HTML. Escape user data yourself, or use `format` (always plain text) or return a DOM Node.',
   ],
 
@@ -1045,6 +1120,24 @@ LookDocs.render('#api', {
           Look.lkTable(el, {
             dataSource: { data: Array.from({ length: 40 }, (_, i) => ({ id: i + 1, n: 'Row ' + (i + 1) })), pageSize: 4 },
             pageable: { info: false, maxVisible: 3 },
+          });` },
+        { title: 'No-count server paging — server returns hasNext/hasPrevious, never a total', run: true, code: `
+          const ALL = Array.from({ length: 23 }, (_, i) => ({ id: i + 1, name: 'Row ' + (i + 1) }));
+          const el = container.appendChild(document.createElement('div'));
+          Look.lkTable(el, {
+            dataSource: {
+              pageSize: 5,
+              server: { paging: true },
+              transport: {
+                read: async ({ page, pageSize }) => {
+                  await new Promise((r) => setTimeout(r, 300));
+                  const start = (page - 1) * pageSize;
+                  return { items: ALL.slice(start, start + pageSize), hasNext: start + pageSize < ALL.length, hasPrevious: page > 1 };
+                },
+              },
+            },
+            columns: ['id', 'name'],
+            pageable: true,
           });` },
       ],
     },

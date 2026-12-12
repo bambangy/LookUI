@@ -158,3 +158,45 @@ describe('lkDataSource — local data', () => {
     expect(withoutTransport.canRead).toBe(false);
   });
 });
+
+describe('lkDataSource — server paging', () => {
+  it('default mode: a total/count field drives total/totalPages/hasNext/hasPrevious', async () => {
+    const read = vi.fn().mockResolvedValue({ items: rows().slice(0, 2), total: 3 });
+    const ds = lkDataSource({ pageSize: 2, server: { paging: true }, transport: { read } });
+    await ds.load();
+    expect(ds.total).toBe(3);
+    expect(ds.totalPages).toBe(2);
+    expect(ds.hasPrevious).toBe(false);
+    expect(ds.hasNext).toBe(true);
+
+    ds.setPage(2);
+    await ds.load();
+    expect(read).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 }), expect.anything());
+  });
+
+  it('additional mode: hasNext/hasPrevious with no count leaves total/totalPages unknown (null)', async () => {
+    const read = vi.fn()
+      .mockResolvedValueOnce({ items: rows().slice(0, 2), hasNext: true, hasPrevious: false })
+      .mockResolvedValueOnce({ items: rows().slice(2), hasNext: false, hasPrevious: true });
+
+    const ds = lkDataSource({ pageSize: 2, server: { paging: true }, transport: { read } });
+    await ds.load();
+    expect(ds.total).toBeNull();
+    expect(ds.totalPages).toBeNull();
+    expect(ds.hasPrevious).toBe(false);
+    expect(ds.hasNext).toBe(true);
+
+    ds.setPage(2);
+    await ds.load();
+    expect(ds.hasPrevious).toBe(true);
+    expect(ds.hasNext).toBe(false);
+  });
+
+  it('a plain array response (no count, no hasNext/hasPrevious) keeps the old items.length fallback', async () => {
+    const read = vi.fn().mockResolvedValue(rows());
+    const ds = lkDataSource({ pageSize: 10, server: { paging: true }, transport: { read } });
+    await ds.load();
+    expect(ds.total).toBe(3);
+    expect(ds.totalPages).toBe(1);
+  });
+});

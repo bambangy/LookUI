@@ -71,6 +71,40 @@ pager.totalPages = 30;
 pager.destroy();</pre>
   </div>
 
+  <!-- Unknown total — hasNext / hasPrevious -------------------------------------------------- -->
+  <section class="demo-section">
+    <p class="demo-section__title">Unknown total — hasNext / hasPrevious</p>
+    <div class="api-notes" style="margin-top: 0; margin-bottom: var(--lk-space-5);">
+      <p>
+        Pass <code>totalPages: null</code> (or leave it out) when there is no page count at all — e.g. a server
+        that reports only <code>hasNext</code> / <code>hasPrevious</code>, like
+        <a href="datasource.html">lkDataSource</a>'s no-count server-paging mode. The pager renders
+        <strong>Prev/Next only</strong> (no numbers, no ellipsis) with a plain current-page label, and the arrows
+        are driven by the <code>hasNext</code> / <code>hasPrevious</code> properties instead of page math.
+      </p>
+    </div>
+
+    <ul id="demo-pages-nocount"></ul>
+    <div id="output-nocount" class="demo-output"></div>
+  </section>
+
+  <div class="demo-usage">
+    <p class="demo-usage__title">JavaScript</p>
+    <pre>// The server only ever says whether another page exists — never a total.
+let page = 1;
+const pager = Look.lkPagination('#pages', {
+  totalPages: null,     // unknown — renders Prev/Next only
+  hasPrevious: false,
+  hasNext: true,
+  async onChange(p) {
+    const res = await fetch('/api/items?page=' + p).then((r) => r.json());
+    renderRows(res.items);
+    pager.hasNext = res.hasNext;
+    pager.hasPrevious = res.hasPrevious;
+  },
+});</pre>
+  </div>
+
   <div id="api"></div>
 
 </main>
@@ -101,13 +135,16 @@ LookDocs.render('#api', {
   guards: [
     { name: 'beforeChange', signature: 'beforeChange(page, { source, prev, component })', description: 'Runs before a click changes the page. Return `false` to stay, or a page number to go there instead. `onChange` fires only when allowed. The `page` setter is not guarded.' },
   ],
-  notes: 'Pages are **1-based**. Out-of-range or non-numeric values are clamped (`page` to `1…totalPages`, `totalPages` to at least `1`) and fractional values are floored.',
+  notes: [
+    'Pages are **1-based**. Out-of-range or non-numeric values are clamped (`page` to `1…totalPages`, `totalPages` to at least `1`) and fractional values are floored.',
+    '**Unknown total (no-count paging).** Pass `totalPages: null` (or omit it when you have no count at all) for a server that reports `hasNext` / `hasPrevious` instead of a page count — e.g. `lkDataSource` in its [no-count server-paging mode](datasource.html). The pager then renders **Prev/Next only** (no numbered pages, no ellipsis) with a plain current-page label in between, and the arrows are driven by the `hasNext` / `hasPrevious` options/properties instead of `page`/`totalPages` math. `page` still increments/decrements normally and `onChange` still fires the same way — only the rendering and the arrows\' disabled state change. Going back to a `totalPages` number (the `totalPages` setter) restores the normal numbered pager.',
+  ],
 
   options: [
     {
-      name: 'totalPages', type: 'number', default: '1',
-      description: 'Total number of pages. Values below 1 become 1; fractions are floored. Can be changed later through the `totalPages` property.',
-      values: [['1', 'Single page: both arrows disabled'], ['≤ maxVisible', 'Every page number is shown, no ellipsis'], ['> maxVisible', 'First/last page plus a window around the current page, with ellipses']],
+      name: 'totalPages', type: 'number | null', default: '1',
+      description: 'Total number of pages. Values below 1 become 1; fractions are floored. **`null`** (or `undefined` with no number given) switches to the unknown-total mode — Prev/Next only, driven by `hasNext`/`hasPrevious` instead of page math (see notes above). Can be changed later through the `totalPages` property, both ways.',
+      values: [['1', 'Single page: both arrows disabled'], ['≤ maxVisible', 'Every page number is shown, no ellipsis'], ['> maxVisible', 'First/last page plus a window around the current page, with ellipses'], ['null', 'Unknown total: Prev/Next only, no numbers']],
       examples: [
         { title: 'Few pages (no ellipsis)', run: true, code: `
           const ul = document.createElement('ul');
@@ -120,11 +157,27 @@ LookDocs.render('#api', {
         { title: 'From a record count', code: `
           const pageSize = 25;
           Look.lkPagination('#pages', { totalPages: Math.ceil(totalRows / pageSize) });` },
+        { title: 'Unknown total — Prev/Next only, driven by hasNext/hasPrevious', run: true, code: `
+          const ul = document.createElement('ul');
+          container.appendChild(ul);
+          let page = 1;
+          const LAST_PAGE = 4; // pretend the server never tells us the total
+          const pager = Look.lkPagination(ul, {
+            totalPages: null,
+            hasPrevious: false,
+            hasNext: true,
+            onChange(p) {
+              page = p;
+              pager.hasPrevious = page > 1;
+              pager.hasNext = page < LAST_PAGE;
+              log('page ->', page, '(hasNext:', pager.hasNext, ', hasPrevious:', pager.hasPrevious, ')');
+            },
+          });` },
       ],
     },
     {
       name: 'page', type: 'number', default: '1',
-      description: 'Initially selected page (1-based), clamped to `1…totalPages`. Setting it at creation does **not** fire `onChange`.',
+      description: 'Initially selected page (1-based), clamped to `1…totalPages` (unclamped when `totalPages` is `null`). Setting it at creation does **not** fire `onChange`.',
       examples: [
         { title: 'Start on the last page', run: true, code: `
           const ul = document.createElement('ul');
@@ -137,6 +190,25 @@ LookDocs.render('#api', {
           const pager = Look.lkPagination(ul, { totalPages: 8, page: 99 });
           log('requested 99, got', pager.page);` },
       ],
+    },
+    {
+      name: 'hasNext', type: 'boolean', default: 'null',
+      description: 'Only used while `totalPages` is `null` (unknown total): disables the Next arrow when `false`. Ignored once `totalPages` is a number (`page < totalPages` decides instead). Can be updated later through the `hasNext` property.',
+      examples: [{ title: 'Server paging with no count at all', code: `
+        const pager = Look.lkPagination('#pages', {
+          totalPages: null,
+          hasPrevious: false,
+          async onChange(p) {
+            const res = await fetch('/api/orders?page=' + p).then((r) => r.json());
+            renderRows(res.items);
+            pager.hasNext = res.hasNext;
+            pager.hasPrevious = res.hasPrevious;
+          },
+        });` }],
+    },
+    {
+      name: 'hasPrevious', type: 'boolean', default: 'null',
+      description: 'Only used while `totalPages` is `null` (unknown total): disables the Prev arrow when `false`. Ignored once `totalPages` is a number (`page > 1` decides instead). Can be updated later through the `hasPrevious` property.',
     },
     {
       name: 'maxVisible', type: 'number', default: '7',
@@ -176,8 +248,8 @@ LookDocs.render('#api', {
         });` }],
     },
     {
-      name: 'totalPages', type: 'number',
-      description: 'Get or set the page count (minimum 1). When the count shrinks below the current page, `page` is clamped to the new last page — note that this clamp does **not** fire `onChange`.',
+      name: 'totalPages', type: 'number | null',
+      description: 'Get or set the page count (minimum 1), or **`null`** for the unknown-total (Prev/Next only) mode — see the option above and the notes. When a number shrinks below the current page, `page` is clamped to the new last page — note that this clamp does **not** fire `onChange`. Switching between a number and `null` re-renders (numbered pager ↔ Prev/Next only) without losing `page`.',
       examples: [{ title: 'Resize the page count', run: true, code: `
         const ul = document.createElement('ul');
         container.appendChild(ul);
@@ -190,6 +262,34 @@ LookDocs.render('#api', {
           b.onclick = () => { pager.totalPages = n; log('totalPages', pager.totalPages, 'page', pager.page); };
           container.appendChild(b);
         });` }],
+    },
+    {
+      name: 'hasNext', type: 'boolean | null',
+      description: 'Get or set whether a next page exists. Read back as `null` until set. Has no effect while `totalPages` is a number.',
+      examples: [{ title: 'Unknown total: update the arrows after each load', run: true, code: `
+        const ul = document.createElement('ul');
+        container.appendChild(ul);
+        const DATA = Array.from({ length: 13 }, (_, i) => 'Row ' + (i + 1));
+        const size = 5;
+        const list = document.createElement('div');
+        list.style.cssText = 'margin-bottom:8px;font-size:13px';
+        container.appendChild(list);
+        const show = (p) => { list.textContent = DATA.slice((p - 1) * size, p * size).join(' · '); };
+        const pager = Look.lkPagination(ul, {
+          totalPages: null,
+          hasPrevious: false,
+          hasNext: true,
+          onChange(p) {
+            show(p);
+            pager.hasPrevious = p > 1;
+            pager.hasNext = p * size < DATA.length;
+          },
+        });
+        show(1);` }],
+    },
+    {
+      name: 'hasPrevious', type: 'boolean | null',
+      description: 'Get or set whether a previous page exists. Read back as `null` until set. Has no effect while `totalPages` is a number.',
     },
     {
       name: 'enabled', type: 'boolean',
@@ -337,6 +437,23 @@ LookDocs.render('#api', {
 
   document.getElementById('btn-page5').onclick = () => { pager.page = 5; };
   document.getElementById('btn-total').onclick = () => { pager.totalPages = 50; out.textContent = 'totalPages = 50'; };
+
+  // --- Unknown total — hasNext / hasPrevious ---------------------------------------
+  const outNoCount = document.getElementById('output-nocount');
+  const NC_PAGES = 4; // the fake server stops reporting hasNext after this page
+
+  const ncPager = Look.lkPagination('#demo-pages-nocount', {
+    totalPages: null,
+    hasPrevious: false,
+    hasNext: true,
+    async onChange(p) {
+      await new Promise((r) => setTimeout(r, 300)); // fake a server round-trip
+      ncPager.hasPrevious = p > 1;
+      ncPager.hasNext = p < NC_PAGES;
+      outNoCount.textContent = `page ${p} — hasNext: ${ncPager.hasNext}, hasPrevious: ${ncPager.hasPrevious} (totalPages stays ${ncPager.totalPages})`;
+    },
+  });
+  outNoCount.textContent = `page ${ncPager.page} — hasNext: ${ncPager.hasNext}, hasPrevious: ${ncPager.hasPrevious} (totalPages stays ${ncPager.totalPages})`;
 </script>
 </body>
 </html>

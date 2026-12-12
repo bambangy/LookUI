@@ -22,8 +22,11 @@ const POP_ANIM_MS = 220;
  * Enhance a pagination container with page navigation.
  * @param {Element|string} el - .lk-pagination container (ul)
  * @param {Object} [opts]
- * @param {number} [opts.totalPages] - total number of pages
+ * @param {number|null} [opts.totalPages] - total number of pages; null/undefined for an unknown total
+ *   (e.g. a server that reports hasNext/hasPrevious instead of a count) — renders Prev/Next only, no page numbers
  * @param {number} [opts.page] - current page (1-based, default 1)
+ * @param {boolean} [opts.hasNext] - only used when totalPages is unknown: disables Next when false
+ * @param {boolean} [opts.hasPrevious] - only used when totalPages is unknown: disables Prev when false
  * @param {number} [opts.maxVisible] - max page buttons visible (default 7)
  * @param {Object} [opts.text] - text overrides (pagination.previous|next|page|current)
  * @param {Function} [opts.beforeChange] - (page, { source, component, prev }) => false | page | Promise; veto or replace a user page change (DOM event 'lk:before-change')
@@ -34,8 +37,15 @@ export function lkPagination(el, opts = {}) {
   const node = resolveEl(el, 'lkPagination');
   node.classList.add('lk-pagination');
 
-  let totalPages = Math.max(1, Math.floor(opts.totalPages ?? 1));
-  let page = Math.max(1, Math.min(totalPages, Math.floor(opts.page ?? 1)));
+  function normalizeTotalPages(v) {
+    return v == null ? null : Math.max(1, Math.floor(v));
+  }
+
+  let totalPages = normalizeTotalPages(opts.totalPages);
+  let page = Math.max(1, Math.floor(opts.page ?? 1));
+  if (totalPages != null) page = Math.min(totalPages, page);
+  let hasNextFlag = typeof opts.hasNext === 'boolean' ? opts.hasNext : null;
+  let hasPrevFlag = typeof opts.hasPrevious === 'boolean' ? opts.hasPrevious : null;
   const maxVis = Math.max(1, Math.floor(opts.maxVisible ?? 7));
   const onChange = opts.onChange;
 
@@ -64,35 +74,47 @@ export function lkPagination(el, opts = {}) {
       node.appendChild(li);
     }
 
+    const prevDisabled = page <= 1;
+    const nextDisabled = totalPages == null ? hasNextFlag === false : page >= totalPages;
+
     // Prev button
     const prevLi = createElement('li', { class: 'lk-pagination__item' });
     const prevBtn = createElement('button', {
-      class: 'lk-pagination__link' + (page <= 1 ? ' lk-pagination__link--disabled' : ''),
+      class: 'lk-pagination__link' + (prevDisabled ? ' lk-pagination__link--disabled' : ''),
       type: 'button',
       'aria-label': tx.t('previous'),
       'data-nav': 'prev',
     });
-    if (page <= 1) prevBtn.disabled = true;
+    if (prevDisabled) prevBtn.disabled = true;
     prevBtn.appendChild(lkIcon('chevron-left', { size: 'sm' }));
     prevLi.appendChild(prevBtn);
     appendItem(prevLi);
 
-    // Page slots (numbers and ellipses) never exceed maxVisible, so the
-    // control keeps a constant width while paging.
-    getSlots().forEach((slot) => {
-      if (slot === null) appendEllipsis(appendItem);
-      else appendPageBtn(slot, appendItem);
-    });
+    if (totalPages == null) {
+      // Unknown total (e.g. a server reporting hasNext/hasPrevious instead of a count):
+      // show the current page only, no numbered slots.
+      const li = createElement('li', { class: 'lk-pagination__item' });
+      const span = createElement('span', { class: 'lk-pagination__link lk-pagination__link--active', 'aria-current': 'page' }, tx.t('page', { page }));
+      li.appendChild(span);
+      appendItem(li);
+    } else {
+      // Page slots (numbers and ellipses) never exceed maxVisible, so the
+      // control keeps a constant width while paging.
+      getSlots().forEach((slot) => {
+        if (slot === null) appendEllipsis(appendItem);
+        else appendPageBtn(slot, appendItem);
+      });
+    }
 
     // Next button
     const nextLi = createElement('li', { class: 'lk-pagination__item' });
     const nextBtn = createElement('button', {
-      class: 'lk-pagination__link' + (page >= totalPages ? ' lk-pagination__link--disabled' : ''),
+      class: 'lk-pagination__link' + (nextDisabled ? ' lk-pagination__link--disabled' : ''),
       type: 'button',
       'aria-label': tx.t('next'),
       'data-nav': 'next',
     });
-    if (page >= totalPages) nextBtn.disabled = true;
+    if (nextDisabled) nextBtn.disabled = true;
     nextBtn.appendChild(lkIcon('chevron-right', { size: 'sm' }));
     nextLi.appendChild(nextBtn);
     appendItem(nextLi);
@@ -174,8 +196,13 @@ export function lkPagination(el, opts = {}) {
     }, POP_ANIM_MS);
   }
 
+  function clampPage(p) {
+    const n = Math.max(1, Math.floor(Number(p) || 1));
+    return totalPages == null ? n : Math.min(totalPages, n);
+  }
+
   function goTo(p, source = 'api') {
-    const next = Math.max(1, Math.min(totalPages, Math.floor(Number(p) || 1)));
+    const next = clampPage(p);
     if (next === page) return;
     // Only user clicks are guarded; the page setter stays unguarded
     if (source === 'click') {
@@ -184,7 +211,7 @@ export function lkPagination(el, opts = {}) {
   }
 
   function apply(p, source) {
-    const next = Math.max(1, Math.min(totalPages, Math.floor(Number(p) || 1)));
+    const next = clampPage(p);
     if (next === page) return;
 
     const direction = next > page ? 'next' : 'prev';
@@ -226,10 +253,26 @@ export function lkPagination(el, opts = {}) {
     totalPages: {
       get() { return totalPages; },
       set(v) {
-        totalPages = Math.max(1, Math.floor(Number(v) || 1));
-        page = Math.min(page, totalPages);
+        totalPages = normalizeTotalPages(v);
+        if (totalPages != null) page = Math.min(page, totalPages);
         buildPages();
         animateActivePage();
+      },
+      enumerable: true,
+    },
+    hasNext: {
+      get() { return hasNextFlag; },
+      set(v) {
+        hasNextFlag = typeof v === 'boolean' ? v : null;
+        buildPages();
+      },
+      enumerable: true,
+    },
+    hasPrevious: {
+      get() { return hasPrevFlag; },
+      set(v) {
+        hasPrevFlag = typeof v === 'boolean' ? v : null;
+        buildPages();
       },
       enumerable: true,
     },
