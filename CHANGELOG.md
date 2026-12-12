@@ -7,6 +7,21 @@ Documentation: https://bambangy.github.io/LookUI/docs/
 
 ## [Unreleased]
 
+## [0.5.2] — 2026-12-13
+
+### Added
+
+- `lkDataSource`: `server.paging` now also supports a server that reports no record count at
+  all — a read response with none of `total`/`totalCount`/`count`/`meta.total` but a boolean
+  `hasNext`/`hasMore` and/or `hasPrevious`/`hasPrev` (top-level or under `meta`) leaves
+  `ds.total`/`ds.totalPages` `null` (genuinely unknown) and exposes `ds.hasNext`/`ds.hasPrevious`
+  from those flags instead. Purely additive — a response with a count field is unaffected.
+- `lkPagination`: `totalPages: null` switches to an unknown-total mode — renders Prev/Next only
+  (no numbered pages/ellipsis), with new `hasNext`/`hasPrevious` options/properties driving the
+  arrows' disabled state.
+- `lkTable`: the pager automatically renders Prev/Next-only when its data source's `totalPages`
+  is unknown (no-count server paging), with a "Page N" info line instead of a "1–10 of 64" range.
+
 ## [0.5.1] — 2026-12-09
 
 ### Added
