@@ -9,6 +9,18 @@ Documentation: https://bambangy.github.io/LookUI/docs/
 
 ## [0.7.0] — 2026-12-13
 
+### Security
+
+- `lkEditor`: a `contenteditable` surface is a native browser HTML drop target — without a `drop`
+  handler, dragging content onto it inserted the dropped `text/html` payload directly via the
+  browser's own default action, with zero JS involved, completely bypassing `sanitize` (unlike
+  paste, which was already intercepted). Added a `drop` listener that prevents the default action
+  and re-inserts the content through the same sanitize-then-`insertHTML` path as paste.
+- `lkEditor`'s `value` getter returned `surface.innerHTML` (or the source-view textarea) directly —
+  live DOM, not the sanitized/committed value — so a caller reading `.value` in the ~300ms window
+  between an edit and the debounced commit could observe not-yet-re-sanitized markup. It now flushes
+  any pending commit and returns the sanitized `lastCommitted` value instead.
+
 ### Added
 
 - Tree-shakeable `dist/esm/` build: a new Rollup output (`preserveModules: true`) emits one real ES

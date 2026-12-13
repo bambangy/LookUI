@@ -620,8 +620,33 @@ export function lkEditor(el, opts = {}) {
     doExec('insertHTML', content);
     onSurfaceInput();
   }
+  function onDrop(e) {
+    if (!canEdit()) return;
+    // A contenteditable element is a native browser drop target: without this handler, a
+    // dropped `text/html` payload is inserted into the live DOM directly by the browser's
+    // default action, completely bypassing applySanitize() (unlike paste, which we intercept
+    // above). Preventing the default and re-inserting through the same sanitize+insertHTML
+    // path as onPaste closes that gap.
+    e.preventDefault();
+    const dt = e.dataTransfer;
+    const html = dt ? dt.getData('text/html') : '';
+    const text = dt ? dt.getData('text/plain') : '';
+    const content = html ? applySanitize(html) : encodeEntities(text).replace(/\n/g, '<br>');
+    if (!content) return;
+    if (typeof document.caretRangeFromPoint === 'function') {
+      const range = document.caretRangeFromPoint(e.clientX, e.clientY);
+      if (range) {
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+    }
+    doExec('insertHTML', content);
+    onSurfaceInput();
+  }
   surface.addEventListener('input', onSurfaceInput);
   surface.addEventListener('paste', onPaste);
+  surface.addEventListener('drop', onDrop);
 
   function onToolbarMouseDown(e) {
     // Keep the contenteditable selection alive while clicking toolbar controls
@@ -912,7 +937,13 @@ export function lkEditor(el, opts = {}) {
 
   Object.defineProperties(comp, {
     value: {
-      get() { return sourceMode ? sourceTextarea.value : surface.innerHTML; },
+      // Always the sanitized, committed value — never the live DOM/textarea — so a caller
+      // can't observe unsanitized markup in the window between an edit (paste/drop/typing)
+      // and the debounced commit (scheduleCommit) that re-sanitizes it.
+      get() {
+        if (!sourceMode) flushPendingCommit();
+        return lastCommitted;
+      },
       set(v) { setValueSilent(v); },
       enumerable: true,
     },
@@ -1006,6 +1037,7 @@ export function lkEditor(el, opts = {}) {
     document.removeEventListener('selectionchange', onSelectionChange);
     surface.removeEventListener('input', onSurfaceInput);
     surface.removeEventListener('paste', onPaste);
+    surface.removeEventListener('drop', onDrop);
     toolbarMount.removeEventListener('mousedown', onToolbarMouseDown);
     toolbar.destroy();
     comp.clearError();
