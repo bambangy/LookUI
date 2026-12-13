@@ -133,19 +133,13 @@ function sanitizeStyleValue(value) {
   return v;
 }
 
-/**
- * Allowlist-based HTML sanitizer (DOMParser walk). Default allowlist is rich-text-safe:
- * see DEFAULT_ALLOWED_TAGS / DEFAULT_ALLOWED_ATTRS above.
- * @param {string} html
- * @param {Object} [options]
- * @param {string[]|Function} [options.allowedTags]       — array EXTENDS the default tag list; a function (tag) => boolean REPLACES the default check entirely
- * @param {string[]|Object|Function} [options.allowedAttributes] — array EXTENDS the global attribute list (allowed on every kept tag); an object `{ tag: [attrs] }` EXTENDS per tag; a function (tag, attr) => boolean REPLACES the default check entirely
- * @returns {string} sanitized HTML (the cleaned `<body>`'s innerHTML)
- */
-export function sanitizeHtml(html, options = {}) {
-  if (typeof html !== 'string' || !html) return '';
-  if (typeof DOMParser === 'undefined') return html; // non-browser environment: nothing we can do here
-
+// Parses `html` into an inert DOMParser document (never attached to the live page — no scripts
+// run, no resources load) and strips every dangerous tag/attribute/URL from its <body> in place,
+// per the tag/attr allowlists built from `options`. Returns the cleaned, still-foreign-document
+// <body> element — callers either serialize it (sanitizeHtml(), below) or import its *nodes*
+// directly into the live document (editor.js's sanitizeToNodes()) so that inserting sanitized
+// content never requires a second string round-trip through another HTML parse.
+function sanitizeToElement(html, options = {}) {
   const tagSet = buildTagSet(options.allowedTags);
   const attrMap = buildAttrMap(options.allowedAttributes);
   const tagAllowed = typeof options.allowedTags === 'function' ? options.allowedTags : (t) => tagSet.has(t);
@@ -153,15 +147,14 @@ export function sanitizeHtml(html, options = {}) {
     ? options.allowedAttributes
     : (tag, name) => (attrMap[tag] && attrMap[tag].has(name)) || (attrMap['*'] && attrMap['*'].has(name));
 
-  // Untrusted input is parsed here into an inert DOMParser document (never attached to the live
-  // page — no scripts run, no resources load) specifically so `walk()` below can strip every
-  // dangerous tag/attribute/URL from it before `body.innerHTML` is ever read back out. This parse
-  // is the sanitizer, not a bypass of one — it cannot itself be "sanitized first".
+  // This parse IS the sanitizer, not a bypass of one — there is no way to filter untrusted HTML
+  // without first parsing it somewhere, and `walk()` immediately below strips every dangerous
+  // tag/attribute/URL from the result before anything is read back out or inserted anywhere live.
   let doc;
   try {
     doc = new DOMParser().parseFromString(`<!doctype html><html><body>${html}</body></html>`, 'text/html'); // lgtm[js/xss-through-dom] lgtm[js/xss]
   } catch {
-    return '';
+    return document.createElement('body');
   }
   const body = doc.body;
 
@@ -189,7 +182,22 @@ export function sanitizeHtml(html, options = {}) {
     });
   }
   walk(body);
-  return body.innerHTML;
+  return body;
+}
+
+/**
+ * Allowlist-based HTML sanitizer (DOMParser walk). Default allowlist is rich-text-safe:
+ * see DEFAULT_ALLOWED_TAGS / DEFAULT_ALLOWED_ATTRS above.
+ * @param {string} html
+ * @param {Object} [options]
+ * @param {string[]|Function} [options.allowedTags]       — array EXTENDS the default tag list; a function (tag) => boolean REPLACES the default check entirely
+ * @param {string[]|Object|Function} [options.allowedAttributes] — array EXTENDS the global attribute list (allowed on every kept tag); an object `{ tag: [attrs] }` EXTENDS per tag; a function (tag, attr) => boolean REPLACES the default check entirely
+ * @returns {string} sanitized HTML (the cleaned `<body>`'s innerHTML)
+ */
+export function sanitizeHtml(html, options = {}) {
+  if (typeof html !== 'string' || !html) return '';
+  if (typeof DOMParser === 'undefined') return html; // non-browser environment: nothing we can do here
+  return sanitizeToElement(html, options).innerHTML;
 }
 
 // -----------------------------------------------------------------------------
@@ -197,28 +205,24 @@ export function sanitizeHtml(html, options = {}) {
 // -----------------------------------------------------------------------------
 
 function stripTags(html) {
-  // Parsed via DOMParser rather than assigned to a live element's innerHTML: a DOMParser
-  // document has no browsing context, so it never fetches resources or fires on*/onload/onerror
-  // handlers even for markup an attacker fully controls -- unlike a detached-but-connectable
-  // element, which some engines still run resource events for. Only `doc.body.textContent` is
-  // ever read back out below -- nothing parsed here is inserted anywhere, live or otherwise, so
-  // there is no HTML-injection sink for CodeQL's js/xss-through-dom to actually reach.
-  let doc;
-  try {
-    doc = new DOMParser().parseFromString(String(html ?? ''), 'text/html'); // lgtm[js/xss-through-dom]
-  } catch {
-    return '';
-  }
+  // Strips tags with a regex instead of handing the string to an HTML parser at all -- `html`
+  // here is always already-serialized markup (surface.innerHTML, or the sanitized/committed
+  // value), so this never needs to understand nested structure, only to discard anything
+  // between < and >. decodeEntities() then unescapes the remaining text via the safe
+  // <textarea> rawtext trick.
+  const withoutTags = String(html ?? '').replace(/<[^>]*>/g, ' ');
   // eslint-disable-next-line no-irregular-whitespace -- normalizes a literal NBSP (U+00A0) to a regular space
-  return (doc.body.textContent || '').replace(/ /g, ' ').trim();
+  return decodeEntities(withoutTags).replace(/ /g, ' ').trim();
 }
 
-// Turns an HTML string into a DocumentFragment via the same inert-document DOMParser technique
-// as stripTags() above, then imports the nodes into the live document -- so inserting it into
-// `surface` is a Node append, not a second `element.innerHTML = <string>` reinterpretation of
-// text the sanitizer (or, if sanitize:false / a custom fn, the caller) already produced. Every
-// call site passes the output of applySanitize() -- the walk() pass in sanitizeHtml() above has
-// already stripped every dangerous tag/attribute/URL by the time this parses it.
+// Turns an HTML string into a DocumentFragment by parsing it into an inert DOMParser document
+// (never attached to the live page -- no scripts run, no resources load) and importing its
+// nodes, so inserting the result into `surface` is a Node append, not an
+// `element.innerHTML = <string>` write. Used only for the sanitize:false / custom-sanitize-
+// function paths (see sanitizeToNodes() below), where there is no sanitizeToElement() Element
+// to import nodes from directly -- those are an explicit opt-out of the built-in sanitizer, the
+// same trust boundary as React's dangerouslySetInnerHTML, so this inherent parse is this
+// function's whole job, not a bypass of one.
 function htmlToFragment(html) {
   const frag = document.createDocumentFragment();
   let doc;
@@ -303,6 +307,25 @@ export function lkEditor(el, opts = {}) {
     if (sanitizeOpt === false) return String(html ?? '');
     if (typeof sanitizeOpt === 'function') return String(sanitizeOpt(String(html ?? '')) ?? '');
     return sanitizeHtml(String(html ?? ''), { allowedTags: opts.allowedTags, allowedAttributes: opts.allowedAttributes });
+  }
+
+  // Sanitizes `html` and returns both the resulting string (for lastCommitted/native-textarea
+  // sync) and a DocumentFragment ready to insert into `surface` — a Node append, never a second
+  // `surface.innerHTML = <string>` reinterpretation of content already sanitized above. With the
+  // built-in sanitizer (the default), this shares sanitizeToElement()'s single DOMParser pass
+  // directly, so sanitized content is parsed exactly once, not parsed again to render it. Only
+  // the sanitize:false / custom-sanitize-function opt-outs fall back to htmlToFragment()'s own
+  // (inherently necessary) second parse, since there's no sanitizeToElement() Element to import
+  // nodes from in those cases.
+  function sanitizeToNodes(html) {
+    if (sanitizeOpt === false || typeof sanitizeOpt === 'function') {
+      const clean = applySanitize(html);
+      return { html: clean, fragment: htmlToFragment(clean) };
+    }
+    const el = sanitizeToElement(String(html ?? ''), { allowedTags: opts.allowedTags, allowedAttributes: opts.allowedAttributes });
+    const fragment = document.createDocumentFragment();
+    Array.from(el.childNodes).forEach((n) => fragment.appendChild(document.importNode(n, true)));
+    return { html: el.innerHTML, fragment };
   }
 
   const original = {
@@ -535,20 +558,20 @@ export function lkEditor(el, opts = {}) {
   }
 
   function commitValue(rawHtml, source) {
-    const clean = applySanitize(rawHtml);
+    const { html: clean, fragment: cleanFrag } = sanitizeToNodes(rawHtml);
     if (clean === lastCommitted) {
-      if (clean !== surface.innerHTML && source !== 'input') surface.replaceChildren(htmlToFragment(clean));
+      if (clean !== surface.innerHTML && source !== 'input') surface.replaceChildren(cleanFrag);
       updateEmptyState();
       return;
     }
     guard(root, opts, 'change', clean, { source, component: comp }, (v) => {
       // beforeChange / lk:before-change may replace the payload with anything — re-sanitize
       // rather than trust it, so a replacement can't smuggle unsanitized HTML into the surface.
-      const safe = applySanitize(v);
+      const { html: safe, fragment: safeFrag } = sanitizeToNodes(v);
       lastCommitted = safe;
       // Node-append (not a second `.innerHTML = <string>` reinterpretation) of markup already
       // sanitized above.
-      if (source !== 'input' || safe !== surface.innerHTML) surface.replaceChildren(htmlToFragment(safe));
+      if (source !== 'input' || safe !== surface.innerHTML) surface.replaceChildren(safeFrag);
       syncNative();
       updateEmptyState();
       validation?.changed();
@@ -571,9 +594,9 @@ export function lkEditor(el, opts = {}) {
   }
 
   function setValueSilent(html) {
-    const clean = applySanitize(String(html ?? ''));
+    const { html: clean, fragment } = sanitizeToNodes(String(html ?? ''));
     lastCommitted = clean;
-    if (sourceMode) sourceTextarea.value = clean; else surface.replaceChildren(htmlToFragment(clean));
+    if (sourceMode) sourceTextarea.value = clean; else surface.replaceChildren(fragment);
     syncNative();
     updateEmptyState();
   }
@@ -1044,8 +1067,9 @@ export function lkEditor(el, opts = {}) {
 
   // Initial content
   const initialRaw = opts.value !== undefined ? String(opts.value) : (node.value || '');
-  lastCommitted = applySanitize(initialRaw);
-  surface.replaceChildren(htmlToFragment(lastCommitted));
+  const initialSanitized = sanitizeToNodes(initialRaw);
+  lastCommitted = initialSanitized.html;
+  surface.replaceChildren(initialSanitized.fragment);
   surface.dataset.placeholder = opts.placeholder ?? tx.t('placeholder');
   updateEmptyState();
   syncNative();
