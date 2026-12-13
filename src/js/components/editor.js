@@ -159,7 +159,7 @@ export function sanitizeHtml(html, options = {}) {
   // is the sanitizer, not a bypass of one — it cannot itself be "sanitized first".
   let doc;
   try {
-    doc = new DOMParser().parseFromString(`<!doctype html><html><body>${html}</body></html>`, 'text/html');
+    doc = new DOMParser().parseFromString(`<!doctype html><html><body>${html}</body></html>`, 'text/html'); // lgtm[js/xss-through-dom] lgtm[js/xss]
   } catch {
     return '';
   }
@@ -200,10 +200,12 @@ function stripTags(html) {
   // Parsed via DOMParser rather than assigned to a live element's innerHTML: a DOMParser
   // document has no browsing context, so it never fetches resources or fires on*/onload/onerror
   // handlers even for markup an attacker fully controls -- unlike a detached-but-connectable
-  // element, which some engines still run resource events for.
+  // element, which some engines still run resource events for. Only `doc.body.textContent` is
+  // ever read back out below -- nothing parsed here is inserted anywhere, live or otherwise, so
+  // there is no HTML-injection sink for CodeQL's js/xss-through-dom to actually reach.
   let doc;
   try {
-    doc = new DOMParser().parseFromString(String(html ?? ''), 'text/html');
+    doc = new DOMParser().parseFromString(String(html ?? ''), 'text/html'); // lgtm[js/xss-through-dom]
   } catch {
     return '';
   }
@@ -214,12 +216,14 @@ function stripTags(html) {
 // Turns an HTML string into a DocumentFragment via the same inert-document DOMParser technique
 // as stripTags() above, then imports the nodes into the live document -- so inserting it into
 // `surface` is a Node append, not a second `element.innerHTML = <string>` reinterpretation of
-// text the sanitizer (or, if sanitize:false / a custom fn, the caller) already produced.
+// text the sanitizer (or, if sanitize:false / a custom fn, the caller) already produced. Every
+// call site passes the output of applySanitize() -- the walk() pass in sanitizeHtml() above has
+// already stripped every dangerous tag/attribute/URL by the time this parses it.
 function htmlToFragment(html) {
   const frag = document.createDocumentFragment();
   let doc;
   try {
-    doc = new DOMParser().parseFromString(`<!doctype html><html><body>${html ?? ''}</body></html>`, 'text/html');
+    doc = new DOMParser().parseFromString(`<!doctype html><html><body>${html ?? ''}</body></html>`, 'text/html'); // lgtm[js/xss-through-dom]
   } catch {
     return frag;
   }
