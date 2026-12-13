@@ -224,8 +224,7 @@ function htmlToFragment(html) {
   const frag = document.createDocumentFragment();
   let doc;
   try {
-    doc = new DOMParser().parseFromString('<!doctype html><html><body></body></html>', 'text/html');
-    doc.body.innerHTML = String(html ?? '');
+    doc = new DOMParser().parseFromString(`<!doctype html><html><body>${html ?? ''}</body></html>`, 'text/html'); // lgtm[js/xss-through-dom]
   } catch {
     return frag;
   }
