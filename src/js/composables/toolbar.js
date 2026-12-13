@@ -732,7 +732,7 @@ export function lkToolbar(targetOrOpts, maybeOpts) {
       const style = o.time ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' };
       try {
         return new Intl.DateTimeFormat(o.locale || lkI18n.locale, style).format(d);
-      } catch (err) {
+      } catch {
         return new Intl.DateTimeFormat('en-US', style).format(d);
       }
     }
@@ -881,7 +881,7 @@ export function lkToolbar(targetOrOpts, maybeOpts) {
   function disposeRecord(rec) {
     if (rec.children) rec.children.slice().forEach(disposeRecord);
     rec.cleanup.splice(0).reverse().forEach((fn) => {
-      try { fn(); } catch (e) { /* keep tearing down */ }
+      try { fn(); } catch { /* keep tearing down */ }
     });
     if (rec.el) {
       if (current && rec.el.contains(current)) current = null;
@@ -929,7 +929,7 @@ export function lkToolbar(targetOrOpts, maybeOpts) {
     refreshRoving();
     n.focus();
     if (isTextEntry(n) && typeof n.select === 'function') {
-      try { n.setSelectionRange(n.value.length, n.value.length); } catch (e) { /* type without caret */ }
+      try { n.setSelectionRange(n.value.length, n.value.length); } catch { /* type without caret */ }
     }
   }
 
@@ -952,7 +952,7 @@ export function lkToolbar(targetOrOpts, maybeOpts) {
       // Keep caret movement; only leave the field from its edges with arrows.
       if (key === 'Home' || key === 'End') return;
       let start; let end;
-      try { start = t.selectionStart; end = t.selectionEnd; } catch (err) { return; }
+      try { start = t.selectionStart; end = t.selectionEnd; } catch { return; }
       if (start == null || start !== end) return;
       if (key === 'ArrowLeft' && start !== 0) return;
       if (key === 'ArrowRight' && end !== (t.value || '').length) return;

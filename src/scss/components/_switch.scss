@@ -14,7 +14,6 @@
   position: relative;
   flex-shrink: 0;
   vertical-align: middle;
-
   transition:
     background-color var(--lk-duration-fast) var(--lk-easing-default);
 
@@ -74,8 +73,7 @@
 
 // Inline field layout: label, then control; error message wraps below.
 .lk-field:has(> .lk-switch) {
-  flex-direction: row;
-  flex-wrap: wrap;
+  flex-flow: row wrap;
   align-items: center;
   gap: var(--lk-space-2);
 

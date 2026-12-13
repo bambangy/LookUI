@@ -233,7 +233,7 @@ async function parseResponseBody(response) {
 
   try {
     return JSON.parse(text);
-  } catch (err) {
+  } catch {
     return text;
   }
 }

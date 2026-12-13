@@ -56,7 +56,6 @@
 
 import { lkFocusTrap } from '../behaviors/index.js';
 import { lkIcon } from '../components/icon.js';
-import { resolveEl } from '../helpers/base.js';
 import { renderContent, contentUid } from '../helpers/content.js';
 import { guard, guardSync } from '../helpers/guard.js';
 import { lkI18n, bindText } from '../helpers/i18n.js';

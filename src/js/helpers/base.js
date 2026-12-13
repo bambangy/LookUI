@@ -105,7 +105,7 @@ const warned = new Set();
 export function deprecate(key, message) {
   if (warned.has(key)) return;
   warned.add(key);
-  // eslint-disable-next-line no-console
+   
   console.warn(`Look: ${message} (deprecated, will be removed in a future major version)`);
 }
 

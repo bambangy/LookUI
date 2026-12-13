@@ -258,7 +258,7 @@ export function lkHotkeys(map, opts = {}) {
 
   Object.defineProperties(comp, {
     enabled: { get: () => enabled, set: (v) => { enabled = !!v; if (!enabled) resetSeq(); }, enumerable: true },
-    text: { get: () => tx.get(), set: (v) => tx.set(v), enumerable: true },
+    text: { get: () => tx.get(), set: (v) => { tx.set(v); }, enumerable: true },
     mac: { value: mac, enumerable: true },
   });
   comp.add = add;

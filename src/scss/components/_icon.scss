@@ -18,11 +18,9 @@
   height: 1em;
   flex-shrink: 0;
   vertical-align: -0.125em;
-
   background-color: currentColor;
   -webkit-mask-image: var(--lk-icon-src);
   mask-image: var(--lk-icon-src);
-
   -webkit-mask-size: contain;
   mask-size: contain;
   -webkit-mask-repeat: no-repeat;
@@ -59,6 +57,7 @@
 // One rule per icon; aliases share their target's rule.
 @each $name, $markup in look.$icons {
   $selectors: ('.lk-icon--#{$name}',);
+
   @each $alias, $target in look.$aliases {
     @if $target == $name {
       $selectors: list.append($selectors, '.lk-icon--#{$alias}', comma);

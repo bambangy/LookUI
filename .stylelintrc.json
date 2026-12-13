@@ -1,0 +1,27 @@
+{
+  "extends": "stylelint-config-standard-scss",
+  "ignoreFiles": ["dist/**", "node_modules/**", "docs/**"],
+  "rules": {
+    "selector-class-pattern": null,
+    "scss/at-rule-no-unknown": null,
+    "custom-property-pattern": null,
+    "no-descending-specificity": null,
+    "alpha-value-notation": null,
+    "color-function-notation": null,
+    "value-keyword-case": null,
+    "media-feature-range-notation": null,
+    "import-notation": null,
+    "scss/dollar-variable-pattern": null,
+    "scss/double-slash-comment-empty-line-before": null,
+    "scss/at-mixin-pattern": null,
+    "scss/percent-placeholder-pattern": null,
+    "scss/comment-no-empty": null,
+    "custom-property-empty-line-before": null,
+    "property-no-vendor-prefix": null,
+    "selector-not-notation": null,
+    "declaration-block-single-line-max-declarations": null,
+    "no-duplicate-selectors": null,
+    "scss/at-function-pattern": null,
+    "scss/operator-no-newline-before": null
+  }
+}

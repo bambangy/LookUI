@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LookUI — Pointer</title>
+  <meta name="description" content="Look.lkPointer(opts) — detect touch vs mouse/trackpad input and style/branch on it automatically" />
+  <link rel="canonical" href="https://bambangy.github.io/LookUI/docs/composable-pointer.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LookUI" />
+  <meta property="og:title" content="LookUI — Pointer" />
+  <meta property="og:description" content="Look.lkPointer(opts) — detect touch vs mouse/trackpad input and style/branch on it automatically" />
+  <meta property="og:url" content="https://bambangy.github.io/LookUI/docs/composable-pointer.html" />
+  <meta property="og:image" content="https://bambangy.github.io/LookUI/images/lookui.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LookUI — Pointer" />
+  <meta name="twitter:description" content="Look.lkPointer(opts) — detect touch vs mouse/trackpad input and style/branch on it automatically" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png" />
+  <link rel="apple-touch-icon" href="../images/apple-touch-icon.png" />
+  <link rel="stylesheet" href="../dist/look.css" />
+  <link rel="stylesheet" href="shared.css" />
+  <link rel="stylesheet" href="api-docs.css" />
+  <style>
+    .pointer-badge { display: inline-flex; align-items: center; gap: var(--lk-space-2); padding: var(--lk-space-2) var(--lk-space-4); border-radius: var(--lk-radius-full); background: var(--lk-bg-subtle); font-weight: 600; }
+    .pointer-badge--coarse { background: var(--lk-primary-light); color: var(--lk-primary-dark); }
+    .pointer-badge--fine { background: var(--lk-surface); }
+  </style>
+</head>
+<body>
+
+<header class="demo-header">
+  <div class="demo-container">
+    <a href="composables.html" class="demo-back">&larr; All Composables</a>
+    <h1 style="font-size: var(--lk-text-2xl);">Pointer</h1>
+    <p style="opacity: 0.85;">Look.lkPointer(opts) — detect touch vs mouse/trackpad input and style/branch on it automatically</p>
+  </div>
+</header>
+
+<main class="demo-container" style="padding: var(--lk-space-9) var(--lk-space-4);">
+
+  <section class="demo-section">
+    <div class="api-notes">
+      <strong>No JavaScript required for styling.</strong> Every component already sizes itself from
+      <code>--lk-control-height-*</code> tokens, which are bumped automatically under
+      <code>@media (pointer: coarse)</code> — open this page on a phone and buttons/inputs are already
+      larger, with zero classes added anywhere. <code>Look.lkPointer()</code> is only needed when (a)
+      JS itself must branch on touch vs. desktop, or (b) you want to <em>force</em> "mobile platform
+      view" regardless of the actual input device (e.g. an MVC view meant to always look/behave like a
+      phone layout, even when opened with a mouse).
+    </div>
+  </section>
+
+  <section class="demo-section">
+    <p class="demo-section__title">Live detection on this device</p>
+    <div class="demo-row">
+      <span id="ptr-badge" class="pointer-badge">detecting…</span>
+      <button id="ptr-force-coarse" class="lk-btn lk-btn--secondary lk-btn--sm">Force touch</button>
+      <button id="ptr-force-fine" class="lk-btn lk-btn--secondary lk-btn--sm">Force desktop</button>
+      <button id="ptr-force-auto" class="lk-btn lk-btn--ghost lk-btn--sm">Auto</button>
+    </div>
+    <div id="ptr-out" class="demo-output" style="margin-top: var(--lk-space-4);"></div>
+    <p class="demo-sub" style="margin-top: var(--lk-space-3);">
+      Forcing a mode sets <code>data-lk-pointer</code> on <code>&lt;html&gt;</code>, which the control-height
+      tokens and the <code>lk-hidden-touch</code> / <code>lk-hidden-desktop</code> utilities below both read —
+      try "Force touch" and watch the button/input below grow even on a desktop mouse.
+    </p>
+    <div class="demo-row" style="margin-top: var(--lk-space-4);">
+      <button class="lk-btn lk-btn--primary">Tap target</button>
+      <input class="lk-input" placeholder="Also resizes" aria-label="Demo input" style="max-width: 14rem;" />
+    </div>
+  </section>
+
+  <section class="demo-section">
+    <p class="demo-section__title">Show/hide utilities</p>
+    <div class="demo-row">
+      <span class="lk-chip lk-hidden-desktop">Only visible on touch devices (lk-hidden-desktop)</span>
+      <span class="lk-chip lk-hidden-touch">Only visible on desktop (lk-hidden-touch)</span>
+    </div>
+    <div class="demo-usage" style="margin-top: var(--lk-space-3);">
+      <pre>&lt;!-- CSS-only, no JS needed --&gt;
+&lt;span class="lk-chip lk-hidden-desktop"&gt;Touch only&lt;/span&gt;
+&lt;span class="lk-chip lk-hidden-touch"&gt;Desktop only&lt;/span&gt;</pre>
+    </div>
+  </section>
+
+  <section class="demo-section">
+    <p class="demo-section__title">Full responsive template — opened from a mobile device</p>
+    <p class="demo-sub">
+      A complete example combining every piece above: a sidebar nav on desktop that becomes a
+      hamburger-triggered <a href="composable-drawer.html">lkDrawer</a> on touch/narrow screens, stat
+      cards that reflow per breakpoint, and buttons/inputs that are already sized for a finger instead
+      of a mouse cursor — automatically, the moment the page is opened on a phone.
+    </p>
+    <iframe src="templates/mobile-responsive.html" title="Mobile-responsive dashboard template live preview"
+      loading="lazy" style="display: block; width: 100%; height: 32rem; border: var(--lk-border-width) solid var(--lk-border); border-radius: var(--lk-radius-xl);"></iframe>
+    <div class="demo-row" style="margin-top: var(--lk-space-3);">
+      <a class="lk-btn lk-btn--secondary lk-btn--sm" href="templates/mobile-responsive.html" target="_blank" rel="noopener">Open full-page template</a>
+      <a class="lk-btn lk-btn--ghost lk-btn--sm" href="templates/index.html">All page templates</a>
+    </div>
+    <p class="demo-sub" style="margin-top: var(--lk-space-3);">
+      Resize your actual browser window narrower than 768px (the preview above can't be dragged itself,
+      since it's an embedded page) to see the sidebar turn into a hamburger button; use the
+      "Simulate touch" button inside the preview to see the control-sizing effect without a real
+      touchscreen.
+    </p>
+    <div class="demo-usage">
+      <p class="demo-usage__title">How it's wired (excerpt)</p>
+      <pre>&lt;!-- Sidebar: CSS already hides it below md; same markup is reused as the drawer's content --&gt;
+&lt;aside class="lk-layout__sidebar"&gt;
+  &lt;ul id="sidebar-nav" class="lk-sidebar-nav"&gt;…&lt;/ul&gt;
+&lt;/aside&gt;
+
+&lt;button id="menu-btn" class="lk-btn lk-btn--ghost lk-hidden-md-up"&gt;☰&lt;/button&gt;
+
+&lt;script&gt;
+let drawer = null;
+menuBtn.addEventListener('click', () =&gt; {
+  if (drawer) { drawer.toggle(); return; }
+  drawer = Look.lkDrawer({
+    side: 'start',
+    size: 'sm',
+    title: 'Menu',
+    content: () =&gt; document.getElementById('sidebar-nav').cloneNode(true),
+  });
+});
+&lt;/script&gt;</pre>
+    </div>
+  </section>
+
+  <div class="demo-usage">
+    <p class="demo-usage__title">JavaScript</p>
+    <pre>const pointer = Look.lkPointer({
+  onChange(kind, ctx) {           // kind: 'coarse' | 'fine', ctx.source: 'auto' | 'api'
+    console.log('input is now', kind);
+  },
+});
+
+pointer.coarse;        // boolean — true on touch
+pointer.touch;          // alias of .coarse
+pointer.kind;           // 'coarse' | 'fine'
+
+pointer.set('coarse');  // force "mobile platform view" regardless of the real input device
+pointer.set('auto');    // back to live auto-detection</pre>
+  </div>
+
+  <div id="api"></div>
+
+</main>
+
+<script src="../dist/look.js"></script>
+<script src="api-docs.js"></script>
+<script>
+LookDocs.render('#api', {
+  name: 'lkPointer',
+  kind: 'Composable',
+  signature: 'const pointer = Look.lkPointer(options);',
+  description: [
+    'Detects touch ("coarse") vs. mouse/trackpad ("fine") pointer input and mirrors it onto the DOM as `data-lk-pointer="coarse|fine"` (default on `<html>`) plus `.lk-touch` / `.lk-no-touch` classes, so every LookUI component — and any `[data-lk-pointer="coarse"]` or plain `@media (pointer: coarse)` CSS — can react automatically, with no class needed on individual elements.',
+    'Plain CSS already does the useful part with zero JS: a phone/tablet browser matches `(pointer: coarse)` on its own, and `--lk-control-height-*` is bumped under that media query so every built-in control already renders at a touch-friendly size (≥44px) the moment the page is opened on a mobile browser — this is true even if `lkPointer()` is never called.',
+    'Call `lkPointer()` only when JS itself needs to branch on the input type, or to force a mode regardless of the actual device — e.g. an MVC view meant to always behave like a mobile layout.',
+    'Live-tracks hybrid devices (a touchscreen laptop switching between a pen/finger and a mouse) via `(pointer: coarse), (any-pointer: coarse)`. A change dispatches a bubbling `lk:pointer-change` event on the target with `detail = { kind, source, component }`.',
+  ],
+  params: [
+    { name: 'options', type: 'Object', optional: true, description: 'Configuration, see below.' },
+  ],
+  returns: { type: 'Object', description: 'The pointer instance.' },
+  options: [
+    { name: 'target', type: 'Element | string', default: 'document.documentElement', description: 'Element that receives the attribute/classes.' },
+    { name: 'attribute', type: 'string', default: "'data-lk-pointer'", description: 'Attribute that receives `coarse` / `fine`.' },
+    {
+      name: 'mode', type: "'auto' | 'coarse' | 'fine'", default: "'auto'",
+      description: '`\'auto\'` detects and live-tracks the real device; `\'coarse\'` / `\'fine\'` forces it.',
+      examples: [
+        {
+          title: 'Force "mobile platform view" in an MVC app',
+          run: true,
+          code: "const el = document.createElement('div');\nel.innerHTML = '<button class=\"lk-btn lk-btn--primary\">Forced-touch button</button>';\nconst pointer = Look.lkPointer({ target: el, mode: 'coarse' });\nreturn el;",
+        },
+      ],
+    },
+    { name: 'onChange', type: 'Function', default: '—', description: '`(kind, { source, component })`. `source` is `\'auto\'` (detection/live-tracking) or `\'api\'` (`set()`).' },
+  ],
+  texts: [],
+  properties: [
+    { name: 'kind', type: "'coarse' | 'fine'", readonly: true, description: 'The currently applied pointer kind.' },
+    { name: 'coarse', type: 'boolean', readonly: true, description: 'Shorthand for `kind === \'coarse\'`.' },
+    { name: 'touch', type: 'boolean', readonly: true, description: 'Alias of `coarse`.' },
+    { name: 'mode', type: "'auto' | 'coarse' | 'fine'", readonly: true, description: 'What `set()` last chose.' },
+    { name: 'el', type: 'Element', readonly: true, description: 'The target element.' },
+  ],
+  methods: [
+    { name: 'set', signature: "set(mode[, source])", returns: { type: 'string', description: 'the resulting kind' }, description: "Forces `'coarse'` / `'fine'`, or `'auto'` to re-detect and resume live tracking. `source` defaults to `'api'`." },
+    { name: 'destroy', signature: 'destroy()', description: 'Stops tracking and restores the attribute/classes the target had before.' },
+  ],
+  classes: [
+    { name: '[data-lk-pointer="coarse"]', description: 'Forces touch-sized control heights and the `lk-hidden-desktop` / `lk-visible-touch-only` utilities, regardless of the native media query.' },
+    { name: '[data-lk-pointer="fine"]', description: 'Forces desktop-sized control heights and the matching utilities.' },
+    { name: '.lk-touch / .lk-no-touch', description: 'Set on the target element alongside the attribute — handy for a plain descendant-class selector instead of an attribute selector.' },
+    { name: '.lk-hidden-touch / .lk-hidden-desktop', description: 'Hide on touch / hide on desktop. Driven by `@media (pointer: …)` and mirrored by `[data-lk-pointer]` — no JS required unless you want the forced override.' },
+    { name: '.lk-visible-touch-only / .lk-visible-desktop-only', description: 'The inverse: hidden by default, shown only on touch / only on desktop.' },
+  ],
+  tokens: [
+    { name: '--lk-control-height-xs / -sm / -base / -lg', default: 'coarse: 1.75rem / 2.25rem / 2.75rem / 3.25rem', description: 'Bumped automatically under `@media (pointer: coarse)` (and by `[data-lk-pointer]`) so every built-in control gets a ≥44px touch target with no extra markup.' },
+  ],
+});
+</script>
+<script>
+  const badge = document.getElementById('ptr-badge');
+  const out = document.getElementById('ptr-out');
+
+  const pointer = Look.lkPointer({
+    onChange(kind, ctx) { paint(); out.textContent = `onChange(${kind}) — source: ${ctx.source}, mode: ${pointer.mode}`; },
+  });
+
+  function paint() {
+    badge.textContent = pointer.coarse ? 'Touch (coarse)' : 'Desktop (fine)';
+    badge.classList.toggle('pointer-badge--coarse', pointer.coarse);
+    badge.classList.toggle('pointer-badge--fine', !pointer.coarse);
+  }
+  paint();
+  out.textContent = `kind: ${pointer.kind}, mode: ${pointer.mode}`;
+
+  document.getElementById('ptr-force-coarse').onclick = () => pointer.set('coarse');
+  document.getElementById('ptr-force-fine').onclick = () => pointer.set('fine');
+  document.getElementById('ptr-force-auto').onclick = () => pointer.set('auto');
+</script>
+</body>
+</html>

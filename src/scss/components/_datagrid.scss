@@ -137,6 +137,7 @@
   }
 
   th.lk-table__th--sortable:hover &__sort-ind { opacity: 0.35; }
+
   th[aria-sort="ascending"] &__sort-ind,
   th[aria-sort="descending"] &__sort-ind { opacity: 0.9; }
   th[aria-sort="descending"] &__sort-ind { transform: rotate(180deg); }
@@ -546,8 +547,7 @@
   gap: var(--lk-space-4);
 
   &__field--check {
-    flex-direction: row;
-    flex-wrap: wrap;
+    flex-flow: row wrap;
     align-items: center;
     gap: var(--lk-space-2);
 

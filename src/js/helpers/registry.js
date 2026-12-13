@@ -43,7 +43,7 @@ function destroySafely(comp) {
   try {
     comp.destroy?.();
   } catch (err) {
-    // eslint-disable-next-line no-console
+     
     console.error('Look: error auto-disposing a component', err);
   }
 }
@@ -96,7 +96,7 @@ export function disposeWithin(target) {
 if (typeof window !== 'undefined') {
   window.addEventListener('beforeunload', () => {
     if (registry.size) {
-      // eslint-disable-next-line no-console
+       
       console.warn(`Look: ${registry.size} component root(s) were never destroy()ed — call destroy() or Look.autoDispose(true).`);
     }
   });

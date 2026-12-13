@@ -55,7 +55,7 @@ export function guard(el, opts, name, payload, ctx, proceed) {
       result = payload === undefined ? hook(ctx) : hook(payload, ctx);
     } catch (err) {
       // A throwing guard must not leave the UI half-way: treat it as a veto and surface the error
-      // eslint-disable-next-line no-console
+       
       console.error(`Look: before${cap(name)} threw`, err);
       return false;
     }
@@ -63,7 +63,7 @@ export function guard(el, opts, name, payload, ctx, proceed) {
 
   if (isThenable(result)) {
     return result.then(finish, (err) => {
-      // eslint-disable-next-line no-console
+       
       console.error(`Look: before${cap(name)} rejected`, err);
       return false;
     });
@@ -82,7 +82,7 @@ export function guardSync(el, opts, name, payload, ctx) {
   let result;
   if (typeof hook === 'function') {
     try { result = payload === undefined ? hook(ctx) : hook(payload, ctx); } catch (err) {
-      // eslint-disable-next-line no-console
+       
       console.error(`Look: before${cap(name)} threw`, err);
       return out;
     }

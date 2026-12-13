@@ -254,7 +254,6 @@ export function lkList(el, opts = {}) {
     trigger.addEventListener('click', onClick);
     trigger.addEventListener('keydown', onKeydown);
     listeners.push(() => {
-      submenu.removeEventListener('transitionend', onTransitionEnd);
       trigger.removeEventListener('click', onClick);
       trigger.removeEventListener('keydown', onKeydown);
     });
