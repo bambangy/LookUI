@@ -139,7 +139,7 @@ export function lkStorage(opts = {}) {
     try {
       const value = await decode(payload);
       return value ?? fallback;
-    } catch (err) {
+    } catch {
       return fallback;
     }
   }

@@ -501,6 +501,22 @@ LookDocs.render('#api', {
       `)],
     },
 
+    {
+      group: 'Responsive & Container',
+      name: '.lk-hidden-touch / .lk-hidden-desktop',
+      description: 'Show/hide by **input type** rather than viewport width — detected natively via `pointer`/`hover` media features (a phone\'s browser matches this with zero JS). `[data-lk-pointer]`, set by the optional <a href="composable-pointer.html">`Look.lkPointer()`</a> helper, forces the same result either way, e.g. to always render "mobile platform view" regardless of the actual device.',
+      examples: [live('Touch vs desktop content', `
+        <span class="lk-badge lk-badge--info lk-hidden-touch">visible on desktop (mouse/trackpad)</span>
+        <span class="lk-badge lk-badge--positive lk-hidden-desktop">visible on touch devices</span>
+      `)],
+    },
+    {
+      group: 'Responsive & Container',
+      name: '.lk-visible-touch-only / .lk-visible-desktop-only',
+      description: 'The inverse: hidden by default, shown only on touch input or only on desktop (mouse/trackpad with hover support).',
+      examples: [live('Only on touch', `<div class="demo-box lk-p-2 lk-visible-touch-only">Only visible on a touch device</div>`)],
+    },
+
     // ---------------- Page shell ----------------
     {
       group: 'Page Shell',

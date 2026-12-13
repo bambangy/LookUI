@@ -42,7 +42,6 @@
   appearance: none;
   position: relative;
   gap: var(--lk-space-2);
-
   transition:
     border-color var(--lk-duration-fast) var(--lk-easing-default),
     box-shadow   var(--lk-duration-fast) var(--lk-easing-default);
@@ -421,6 +420,7 @@
 
   &::-webkit-scrollbar       { width: 4px; }
   &::-webkit-scrollbar-track { background: transparent; }
+
   &::-webkit-scrollbar-thumb {
     background: var(--lk-border);
     border-radius: var(--lk-radius-full);

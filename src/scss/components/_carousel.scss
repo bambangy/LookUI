@@ -64,16 +64,13 @@
     bottom: 0;
     margin-block: auto;
     z-index: var(--lk-z-raised);
-
     display: inline-flex;
     align-items: center;
     justify-content: center;
-
     width: var(--lk-carousel-arrow-size);
     height: var(--lk-carousel-arrow-size);
     min-width: 0;
     padding: 0;
-
     background: rgb(var(--lk-shadow-color) / 0.35);
     color: #fff;
     border: none;
@@ -83,7 +80,6 @@
     font-size: var(--lk-text-lg);
     line-height: 1;
     backdrop-filter: blur(4px);
-
     opacity: 0.8;
     transition:
       opacity var(--lk-duration-fast) var(--lk-easing-default),

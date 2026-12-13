@@ -14,7 +14,6 @@
   vertical-align: middle;
   flex-shrink: 0;
   position: relative;
-
   transition:
     background-color var(--lk-duration-fast) var(--lk-easing-default),
     border-color     var(--lk-duration-fast) var(--lk-easing-default),
@@ -61,8 +60,7 @@
 
 // Inline field layout: control first, then label; error message wraps below.
 .lk-field:has(> .lk-checkbox) {
-  flex-direction: row;
-  flex-wrap: wrap;
+  flex-flow: row wrap;
   align-items: center;
   gap: var(--lk-space-2);
 

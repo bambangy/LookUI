@@ -48,7 +48,7 @@ function render(message, params, locale) {
 }
 
 function notify() {
-  listeners.forEach((fn) => { try { fn(current); } catch (e) { /* a broken listener must not block the others */ } });
+  listeners.forEach((fn) => { try { fn(current); } catch { /* a broken listener must not block the others */ } });
 }
 
 export const lkI18n = {
@@ -123,7 +123,7 @@ export const lkI18n = {
     if (message === undefined) {
       if (!missing.has(key)) {
         missing.add(key);
-        // eslint-disable-next-line no-console
+         
         if (typeof console !== 'undefined') console.warn(`Look.i18n: no text for "${key}"`);
       }
       return key;

@@ -18,41 +18,41 @@
   --lk-primary:          #5c6bc0;   // indigo-violet, not Bootstrap #0d6efd or Quasar #1976D2
   --lk-primary-light:    #7986cb;
   --lk-primary-dark:     #3949ab;
-  --lk-primary-contrast: #ffffff;
+  --lk-primary-contrast: #fff;
 
   --lk-secondary:          #546e7a;   // blue-grey, cooler than Bootstrap grey (#6c757d)
   --lk-secondary-light:    #78909c;
   --lk-secondary-dark:     #37474f;
-  --lk-secondary-contrast: #ffffff;
+  --lk-secondary-contrast: #fff;
 
   --lk-accent:          #00bcd4;   // cyan accent — differentiator from both Bootstrap & Quasar
   --lk-accent-light:    #4dd0e1;
   --lk-accent-dark:     #0097a7;
-  --lk-accent-contrast: #000000;
+  --lk-accent-contrast: #000;
 
   // --- Semantic / state colors ---
   --lk-positive:          #2e7d32;   // dark green (accessibility: 4.6:1 on white)
   --lk-positive-light:    #4caf50;
   --lk-positive-dark:     #1b5e20;
-  --lk-positive-contrast: #ffffff;
+  --lk-positive-contrast: #fff;
 
   --lk-warning:          #f57f17;   // deep amber (not Bootstrap #ffc107 yellow)
   --lk-warning-light:    #ffb300;
   --lk-warning-dark:     #e65100;
-  --lk-warning-contrast: #000000;
+  --lk-warning-contrast: #000;
 
   --lk-negative:          #c62828;   // deep crimson (not Bootstrap #dc3545)
   --lk-negative-light:    #ef5350;
   --lk-negative-dark:     #b71c1c;
-  --lk-negative-contrast: #ffffff;
+  --lk-negative-contrast: #fff;
 
   --lk-info:          #0277bd;   // ocean blue
   --lk-info-light:    #039be5;
   --lk-info-dark:     #01579b;
-  --lk-info-contrast: #ffffff;
+  --lk-info-contrast: #fff;
 
   // --- Surface / background ---
-  --lk-bg:        #ffffff;
+  --lk-bg:        #fff;
   --lk-bg-subtle: #f5f5f7;         // warm near-white (Apple-ish, not Bootstrap #f8f9fa)
   --lk-surface:   #efefef;
   --lk-overlay:   rgb(0 0 0 / 0.45);

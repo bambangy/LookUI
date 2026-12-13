@@ -214,7 +214,7 @@ export function lkClipboard(el, opts = {}) {
 
   Object.defineProperties(comp, {
     el: { value: node, enumerable: true },
-    text: { get: () => tx.get(), set: (v) => tx.set(v), enumerable: true },
+    text: { get: () => tx.get(), set: (v) => { tx.set(v); }, enumerable: true },
   });
   /**
    * Copy now. Goes through `beforeCopy` and fires `onCopy` with source 'api'.

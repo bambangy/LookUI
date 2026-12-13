@@ -168,7 +168,7 @@ export function lkPagination(el, opts = {}) {
     clearAnimTimers();
     node.classList.remove('lk-pagination--changing', 'lk-pagination--next', 'lk-pagination--prev');
     // Force reflow so the same class can retrigger if users click quickly.
-    // eslint-disable-next-line no-unused-expressions
+     
     node.offsetHeight;
 
     node.classList.add('lk-pagination--changing');
@@ -186,7 +186,7 @@ export function lkPagination(el, opts = {}) {
 
     if (popTimer) clearTimeout(popTimer);
     active.classList.remove('lk-pagination__link--pop');
-    // eslint-disable-next-line no-unused-expressions
+     
     active.offsetHeight;
     active.classList.add('lk-pagination__link--pop');
 

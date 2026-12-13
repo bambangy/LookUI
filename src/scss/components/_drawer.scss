@@ -147,10 +147,12 @@
     &:hover,
     &:focus-visible { background: var(--lk-primary); outline: none; }
   }
+
   &--left &__handle,
   &--right &__handle { top: 0; bottom: 0; width: 0.375rem; cursor: col-resize; touch-action: none; }
   &--left &__handle  { right: -0.1875rem; }
   &--right &__handle { left: -0.1875rem; }
+
   &--top &__handle,
   &--bottom &__handle { left: 0; right: 0; height: 0.375rem; cursor: row-resize; touch-action: none; }
   &--top &__handle    { bottom: -0.1875rem; }
@@ -169,12 +171,15 @@
   &--open &__backdrop {
     animation: lk-drawer-fade-in var(--lk-drawer-enter-duration) var(--lk-drawer-enter-easing) both;
   }
+
   &--open &__panel {
     animation: lk-drawer-in var(--lk-drawer-enter-duration) var(--lk-drawer-enter-easing) both;
   }
+
   &--closing &__backdrop {
     animation: lk-drawer-fade-out var(--lk-drawer-exit-duration) var(--lk-drawer-exit-easing) both;
   }
+
   &--closing &__panel {
     animation: lk-drawer-out var(--lk-drawer-exit-duration) var(--lk-drawer-exit-easing) both;
   }
@@ -184,6 +189,7 @@
   &--calm.lk-drawer--open &__panel {
     animation-name: lk-drawer-fade-in;
   }
+
   &--calm.lk-drawer--closing &__panel {
     animation-name: lk-drawer-fade-out;
   }

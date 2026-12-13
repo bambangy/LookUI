@@ -11,15 +11,19 @@
 @media (min-width: $look-bp-sm) {
   .lk-hidden-sm-up { display: none !important; }
 }
+
 @media (min-width: $look-bp-md) {
   .lk-hidden-md-up { display: none !important; }
 }
+
 @media (min-width: $look-bp-lg) {
   .lk-hidden-lg-up { display: none !important; }
 }
+
 @media (min-width: $look-bp-xl) {
   .lk-hidden-xl-up { display: none !important; }
 }
+
 @media (min-width: $look-bp-2xl) {
   .lk-hidden-2xl-up { display: none !important; }
 }
@@ -28,15 +32,19 @@
 @media (max-width: ($look-bp-sm - 1px)) {
   .lk-hidden-xs-down { display: none !important; }
 }
+
 @media (max-width: ($look-bp-md - 1px)) {
   .lk-hidden-sm-down { display: none !important; }
 }
+
 @media (max-width: ($look-bp-lg - 1px)) {
   .lk-hidden-md-down { display: none !important; }
 }
+
 @media (max-width: ($look-bp-xl - 1px)) {
   .lk-hidden-lg-down { display: none !important; }
 }
+
 @media (max-width: ($look-bp-2xl - 1px)) {
   .lk-hidden-xl-down { display: none !important; }
 }
@@ -45,15 +53,19 @@
 @media (max-width: ($look-bp-sm - 1px)) {
   .lk-visible-xs-only { display: block !important; }
 }
+
 @media (min-width: $look-bp-sm) and (max-width: ($look-bp-md - 1px)) {
   .lk-visible-sm-only { display: block !important; }
 }
+
 @media (min-width: $look-bp-md) and (max-width: ($look-bp-lg - 1px)) {
   .lk-visible-md-only { display: block !important; }
 }
+
 @media (min-width: $look-bp-lg) and (max-width: ($look-bp-xl - 1px)) {
   .lk-visible-lg-only { display: block !important; }
 }
+
 @media (min-width: $look-bp-xl) {
   .lk-visible-xl-only { display: block !important; }
 }
@@ -97,9 +109,13 @@
   padding-right: var(--lk-space-4);
 
   @media (min-width: $look-bp-sm)  { max-width: var(--lk-container-sm); }
+
   @media (min-width: $look-bp-md)  { max-width: var(--lk-container-md); }
+
   @media (min-width: $look-bp-lg)  { max-width: var(--lk-container-lg); }
+
   @media (min-width: $look-bp-xl)  { max-width: var(--lk-container-xl); }
+
   @media (min-width: $look-bp-2xl) { max-width: var(--lk-container-2xl); }
 }
 
@@ -130,4 +146,31 @@
   .lk-text-center-md { text-align: center; }
   .lk-text-left-md   { text-align: left; }
   .lk-text-right-md  { text-align: right; }
+}
+
+// --- Touch / pointer display utilities ---
+// Detected natively via `pointer`/`hover` media features (works with zero JS — a phone's browser
+// already matches `(pointer: coarse)`); `[data-lk-pointer]` lets the optional `Look.lkPointer()`
+// helper force the same result either way (see helpers/pointer.js).
+.lk-visible-touch-only,
+.lk-visible-desktop-only { display: none; }
+
+@media (pointer: coarse), (hover: none) {
+  .lk-hidden-touch { display: none !important; }
+  .lk-visible-touch-only { display: block !important; }
+}
+
+:root[data-lk-pointer='coarse'] {
+  .lk-hidden-touch { display: none !important; }
+  .lk-visible-touch-only { display: block !important; }
+}
+
+@media (pointer: fine) and (hover: hover) {
+  .lk-hidden-desktop { display: none !important; }
+  .lk-visible-desktop-only { display: block !important; }
+}
+
+:root[data-lk-pointer='fine'] {
+  .lk-hidden-desktop { display: none !important; }
+  .lk-visible-desktop-only { display: block !important; }
 }

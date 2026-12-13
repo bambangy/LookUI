@@ -12,6 +12,7 @@ export { lkLoading } from './loading.js';
 export { lkMenu } from './menu.js';
 export { lkOrg } from './org.js';
 export { lkPingBadge } from './pingBadge.js';
+export { lkPointer } from './pointer.js';
 export { lkPopupProxy } from './popupProxy.js';
 export { lkShimmer } from './shimmer.js';
 export { lkStepper } from './stepper.js';

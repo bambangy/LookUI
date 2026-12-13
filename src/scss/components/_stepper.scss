@@ -31,6 +31,7 @@
 
   &--dense {
     --lk-stepper-marker: 1.5rem;
+
     gap: var(--lk-space-3);
   }
 
@@ -144,6 +145,7 @@
   // --- States ---
   &__step--active {
     > .lk-stepper__head { color: var(--lk-text); }
+
     .lk-stepper__marker {
       border-color: var(--lk-stepper-active);
       background: var(--lk-stepper-active);
@@ -154,6 +156,7 @@
   &__step--done {
     > .lk-stepper__head { color: var(--lk-text); }
     > .lk-stepper__line::after { transform: scaleX(1); }
+
     &:not(.lk-stepper__step--active) .lk-stepper__marker {
       border-color: var(--lk-positive);
       background: var(--lk-positive);
@@ -163,6 +166,7 @@
 
   &__step--error {
     > .lk-stepper__head { color: var(--lk-negative); }
+
     .lk-stepper__marker {
       border-color: var(--lk-negative);
       background: var(--lk-negative);
@@ -179,6 +183,7 @@
     &--enter {
       animation: lk-stepper-in var(--lk-stepper-enter-duration) var(--lk-easing-out) both;
     }
+
     &--leave {
       position: absolute;
       inset: 0;
@@ -204,17 +209,20 @@
   &--vertical {
     --lk-stepper-shift-x: 0rem;
     --lk-stepper-shift-y: 1rem;
+
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     column-gap: var(--lk-space-6);
     align-items: start;
 
     > .lk-stepper__list { grid-column: 1; grid-row: 1 / span 4; flex-direction: column; gap: 0; }
+
     > .lk-stepper__panels,
     > .lk-stepper__message,
     > .lk-stepper__footer { grid-column: 2; }
 
     .lk-stepper__step { flex: none; flex-direction: column; align-items: flex-start; gap: 0; }
+
     .lk-stepper__line {
       flex: none;
       min-width: 0;
@@ -239,6 +247,7 @@
     .lk-stepper__step { flex-direction: column; align-items: stretch; gap: var(--lk-space-1); }
     .lk-stepper__line { display: none; }
     .lk-stepper__head { flex-direction: column; align-items: flex-start; padding: var(--lk-space-1) 0; }
+
     .lk-stepper__marker {
       width: 100%;
       height: 0.25rem;
@@ -283,6 +292,7 @@
 @media (prefers-reduced-motion: reduce) {
   .lk-stepper__panel--enter,
   .lk-stepper__panel--leave { animation-duration: 1ms !important; }
+
   .lk-stepper__marker,
   .lk-stepper__line::after { transition-duration: 1ms !important; }
 }

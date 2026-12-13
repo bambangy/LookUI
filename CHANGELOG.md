@@ -7,6 +7,38 @@ Documentation: https://bambangy.github.io/LookUI/docs/
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-12-13
+
+### Added
+
+- `lkPointer(opts)`: touch vs. desktop (coarse vs. fine pointer) detection, mirroring the resolved
+  kind onto `data-lk-pointer="coarse|fine"` (default on `<html>`) plus `.lk-touch`/`.lk-no-touch`
+  classes, live-tracking hybrid devices via `(pointer: coarse), (any-pointer: coarse)`; `mode:
+  'coarse'|'fine'` forces a kind regardless of the real device. `set(mode, source)`, bubbling
+  `lk:pointer-change` event, `onChange`.
+- Touch/pointer-aware styling needs no JS at all: `--lk-control-height-{xs,sm,base,lg}` tokens are
+  bumped automatically under `@media (pointer: coarse)` so every built-in control already renders
+  at a ≥44px touch target on a phone/tablet browser, and `.lk-hidden-touch` / `.lk-hidden-desktop`
+  / `.lk-visible-touch-only` / `.lk-visible-desktop-only` utilities work the same way via
+  `pointer`/`hover` media features — both honor `[data-lk-pointer]` when `lkPointer()` is in use.
+- `docs/composable-pointer.html` (lkPointer demo) and `docs/templates/mobile-responsive.html` (a
+  full mobile-responsive dashboard template built on the new utilities).
+- `.d.ts` type declarations covering the full public API surface (`types/core.d.ts`,
+  `types/components.d.ts`, `types/composables.d.ts`, re-exported from `types/index.d.ts`); wired
+  into `package.json`'s `types` field and `exports["."]["types"]`.
+- `CONTRIBUTING.md`.
+
+### Internal
+
+- Vitest smoke-test coverage (construct → a core interaction → `destroy()` without throwing) for
+  every component and composable factory (53 files), on top of the existing foundational-helper
+  tests — 319 tests across 60 files. `ci.yml` now runs the full suite (`npm test`), `npm run lint`
+  (ESLint + Stylelint, repo-wide, 0 errors/0 warnings) and `npm run typecheck` (`tsc --noEmit`
+  against `types/`) as merge gates, alongside the existing build/smoke-test/pack steps.
+- Fixed a `src/js/components/list.js` bug where `destroy()` threw a `ReferenceError` for any
+  `lkList` instance with at least one branch/submenu (a dead reference to an undefined
+  `onTransitionEnd`), found by the new test coverage.
+
 ## [0.5.2] — 2026-12-13
 
 ### Added

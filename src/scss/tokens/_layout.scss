@@ -121,9 +121,39 @@
 }
 
 // --- SCSS breakpoint aliases (for @media queries inside partials) ---
-$look-bp-sm:  480px;
-$look-bp-md:  768px;
-$look-bp-lg:  1024px;
-$look-bp-xl:  1280px;
+$look-bp-sm: 480px;
+$look-bp-md: 768px;
+$look-bp-lg: 1024px;
+$look-bp-xl: 1280px;
 $look-bp-2xl: 1536px;
+
+// --- Touch / coarse-pointer auto-adjustment ---
+// Bumps control heights for touch input automatically — no class needed on individual elements,
+// since every component already sizes itself from --lk-control-height-*. `(pointer: coarse)` covers
+// phones/tablets by itself (a mobile browser opening an MVC-rendered page already gets this with zero
+// JS); `[data-lk-pointer]` lets the optional `Look.lkPointer()` helper (helpers/pointer.js) force the
+// same sizing either way — e.g. to always render "mobile platform view" regardless of input, or to
+// override a hybrid device's native media-query result.
+@media (pointer: coarse) {
+  :root {
+    --lk-control-height-xs:   1.75rem;  // 28px
+    --lk-control-height-sm:   2.25rem;  // 36px
+    --lk-control-height-base: 2.75rem;  // 44px — WCAG 2.5.5 / iOS / Android minimum tap target
+    --lk-control-height-lg:   3.25rem;  // 52px
+  }
+}
+
+:root[data-lk-pointer='coarse'] {
+  --lk-control-height-xs:   1.75rem;
+  --lk-control-height-sm:   2.25rem;
+  --lk-control-height-base: 2.75rem;
+  --lk-control-height-lg:   3.25rem;
+}
+
+:root[data-lk-pointer='fine'] {
+  --lk-control-height-xs:   1.5rem;
+  --lk-control-height-sm:   2rem;
+  --lk-control-height-base: 2.5rem;
+  --lk-control-height-lg:   3rem;
+}
 

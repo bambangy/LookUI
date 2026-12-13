@@ -31,17 +31,14 @@
   height: var(--lk-chip-height);
   padding-inline: var(--lk-chip-pad);
   vertical-align: middle;
-
   font-size: var(--lk-text-sm);
   font-weight: var(--lk-weight-medium);
   line-height: 1;
   white-space: nowrap;
-
   border: var(--lk-border-width) solid var(--lk-chip-border);
   border-radius: var(--lk-radius-full);
   background: var(--lk-chip-bg);
   color: var(--lk-chip-fg);
-
   transition:
     background-color var(--lk-duration-fast) var(--lk-easing-default),
     border-color     var(--lk-duration-fast) var(--lk-easing-default),
@@ -191,6 +188,7 @@
   // Selected: tone tint + tone border, and a check mark grows in before the label
   &--selected {
     --lk-chip-border: var(--lk-chip-tone);
+
     background: color-mix(in srgb, var(--lk-chip-tone) 16%, transparent);
     color: color-mix(in srgb, var(--lk-chip-tone) 72%, #000);
 
@@ -235,6 +233,7 @@
   &--dense {
     --lk-chip-height: 1.375rem;
     --lk-chip-pad: var(--lk-space-2);
+
     font-size: var(--lk-text-xs);
     gap: calc(var(--lk-space-1) * 0.75);
   }

@@ -100,7 +100,7 @@ function toPx(v) {
 }
 
 function prefersReducedMotion() {
-  try { return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  try { return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
 }
 
 // Filter operators per column type (first one is the default).
@@ -205,11 +205,11 @@ function dayKey(value) {
 
 // Numbers and dates follow the active Look.i18n locale (falls back to the browser's on a bad tag)
 function localeNumber(n) {
-  try { return Number(n).toLocaleString(lkI18n.locale); } catch (e) { return Number(n).toLocaleString(); }
+  try { return Number(n).toLocaleString(lkI18n.locale); } catch { return Number(n).toLocaleString(); }
 }
 
 function localeDate(d) {
-  try { return d.toLocaleDateString(lkI18n.locale); } catch (e) { return d.toLocaleDateString(); }
+  try { return d.toLocaleDateString(lkI18n.locale); } catch { return d.toLocaleDateString(); }
 }
 
 // `t` = the grid's absolute-key translator (tx.tf) for the Yes / No words
@@ -406,7 +406,7 @@ function createGrid(root, opts) {
     ? { handle: true, field: null, ...(isObject(options.rowReorder) ? options.rowReorder : {}) }
     : null;
   if (rowCfg && ds.server.paging) {
-    // eslint-disable-next-line no-console
+     
     console.warn('Look.lkTable: rowReorder needs a local (non server-paged) data source — row reordering is disabled.');
     rowCfg = null;
   }
@@ -1180,7 +1180,7 @@ function createGrid(root, opts) {
 
   function flushEditors(bucket) {
     while (bucket.length) {
-      try { bucket.pop()(); } catch (err) { console.error(err); } // eslint-disable-line no-console
+      try { bucket.pop()(); } catch (err) { console.error(err); }  
     }
   }
 
@@ -2299,7 +2299,7 @@ function createGrid(root, opts) {
       untrack?.();
       root.classList.remove('lk-datagrid--resizing');
       handle.classList.remove('lk-datagrid__resizer--active');
-      try { handle.releasePointerCapture(s.id); } catch (err) { /* not captured */ }
+      try { handle.releasePointerCapture(s.id); } catch { /* not captured */ }
       dragCleanup = null;
     };
     const finish = (commit) => {
@@ -2314,7 +2314,7 @@ function createGrid(root, opts) {
       cancel() { if (s.allowed) finish(false); else end(); },
     });
     dragCleanup = () => { if (!s.done) { if (s.allowed) restoreWidths(s); end(); } };
-    try { handle.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
+    try { handle.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ }
     handle.classList.add('lk-datagrid__resizer--active');
 
     ask('columnResize', { column: pub(c), width: s.w0, source: 'pointer' }, () => {
@@ -2463,7 +2463,7 @@ function createGrid(root, opts) {
       );
       a.onfinish = done;
       a.oncancel = done;
-    } catch (err) { done(); return; }
+    } catch { done(); return; }
     setTimeout(done, 400);
   }
 
@@ -2879,7 +2879,7 @@ function createGrid(root, opts) {
   if (persistCfg && persistCfg.key) {
     try {
       store = lkStorage({ namespace: persistCfg.namespace || 'look-grid', encrypted: false, useSession: !!persistCfg.session });
-    } catch (err) { store = null; }
+    } catch { store = null; }
   }
 
   const stateColumns = () => columns.filter((c) => c._kind === 'data' && c.field);
@@ -2895,7 +2895,7 @@ function createGrid(root, opts) {
     if (!store || restoring || destroyed) return;
     try {
       Promise.resolve(store.set(persistCfg.key, getColumnState())).catch(() => {});
-    } catch (err) { /* storage unavailable */ }
+    } catch { /* storage unavailable */ }
   }
 
   // Apply a saved state: unknown fields are ignored, columns missing from it keep their place
@@ -2946,7 +2946,7 @@ function createGrid(root, opts) {
     renderHeader();
     renderFilterRow();
     renderBody(false);
-    if (store) { try { store.remove(persistCfg.key); } catch (err) { /* ignore */ } }
+    if (store) { try { store.remove(persistCfg.key); } catch { /* ignore */ } }
   }
 
   // --- Delete command ------------------------------------------------------------------------------------
@@ -3015,7 +3015,7 @@ function createGrid(root, opts) {
     isEditing: { get: () => !!editState, enumerable: true },
     editingRow: { get: () => editState?.row ?? null, enumerable: true },
     table: { get: () => tableEl, enumerable: true },
-    text: { get: () => tx.get(), set: (v) => tx.set(v), enumerable: true },
+    text: { get: () => tx.get(), set: (v) => { tx.set(v); }, enumerable: true },
   });
 
   // Re-apply every localized text to what is already rendered (locale / dictionary / `text` change).

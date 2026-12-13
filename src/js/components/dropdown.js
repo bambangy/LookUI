@@ -65,7 +65,7 @@
  */
 
 import { resolveEl, applyBase } from '../helpers/base.js';
-import { wrapField, applyFieldProps } from '../helpers/field.js';
+import { wrapField } from '../helpers/field.js';
 import { createPresenceController, floatingZIndex } from '../helpers/motion.js';
 import { lkChip } from './chip.js';
 import { lkIcon } from './icon.js';

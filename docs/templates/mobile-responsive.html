@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Template — Mobile-Responsive Dashboard</title>
+  <meta name="description" content="Template — Mobile-Responsive Dashboard — sidebar on desktop, drawer nav + auto-sized touch targets on mobile — part of LookUI, a vanilla JS + CSS UI library with zero runtime dependencies." />
+  <link rel="canonical" href="https://bambangy.github.io/LookUI/docs/templates/mobile-responsive.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LookUI" />
+  <meta property="og:title" content="Template — Mobile-Responsive Dashboard" />
+  <meta property="og:description" content="Template — Mobile-Responsive Dashboard — sidebar on desktop, drawer nav + auto-sized touch targets on mobile — part of LookUI, a vanilla JS + CSS UI library with zero runtime dependencies." />
+  <meta property="og:url" content="https://bambangy.github.io/LookUI/docs/templates/mobile-responsive.html" />
+  <meta property="og:image" content="https://bambangy.github.io/LookUI/images/lookui.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Template — Mobile-Responsive Dashboard" />
+  <meta name="twitter:description" content="Template — Mobile-Responsive Dashboard — sidebar on desktop, drawer nav + auto-sized touch targets on mobile — part of LookUI, a vanilla JS + CSS UI library with zero runtime dependencies." />
+  <link rel="icon" type="image/png" sizes="32x32" href="../../images/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="../../images/favicon-192.png" />
+  <link rel="apple-touch-icon" href="../../images/apple-touch-icon.png" />
+  <link rel="stylesheet" href="../../dist/look.css" />
+  <style>
+    body { margin: 0; }
+    .mini-chart { height: 4rem; background: var(--lk-surface); border-radius: var(--lk-radius); margin-top: var(--lk-space-3); }
+    .device-sim { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lk-space-3); }
+    .device-sim__badge { font-weight: 600; }
+  </style>
+</head>
+<body class="lk-page">
+
+  <!-- Top bar: the hamburger is only *shown* below the md breakpoint (lk-hidden-md-up), but what
+       opens is the same lkDrawer regardless of viewport — so it also works if a touch device is
+       forced to "desktop" width below, or a desktop window is simply narrowed. -->
+  <header class="lk-page__header">
+    <nav class="lk-bar lk-bar--dark lk-bar--sticky">
+      <div class="lk-bar__start">
+        <button id="menu-btn" class="lk-btn lk-btn--ghost lk-btn--sm lk-hidden-md-up" style="color: inherit;" aria-label="Open menu">
+          <span class="lk-icon lk-icon--menu" aria-hidden="true"></span>
+        </button>
+        <span class="lk-bar__title">AdminPanel</span>
+      </div>
+      <div class="lk-bar__end">
+        <button class="lk-btn lk-btn--ghost lk-btn--sm" style="color: inherit;" aria-label="Notifications">
+          <span class="lk-icon lk-icon--bell" aria-hidden="true"></span>
+        </button>
+        <span class="lk-avatar lk-avatar--sm" style="background: var(--lk-primary);">AD</span>
+      </div>
+    </nav>
+  </header>
+
+  <div class="lk-layout">
+    <!-- Sidebar: visible from md upward (.lk-layout__sidebar is hidden below md by default).
+         The exact same markup is reused as the mobile drawer's content — one nav, two renderings. -->
+    <aside class="lk-layout__sidebar">
+      <ul id="sidebar-nav" class="lk-sidebar-nav">
+        <li class="lk-sidebar-nav__heading">Main</li>
+        <a href="#" class="lk-sidebar-nav__item lk-sidebar-nav__item--active">
+          <span class="lk-icon lk-icon--home" aria-hidden="true"></span> Dashboard
+        </a>
+        <a href="#" class="lk-sidebar-nav__item">
+          <span class="lk-icon lk-icon--file" aria-hidden="true"></span> Orders
+        </a>
+        <a href="#" class="lk-sidebar-nav__item">
+          <span class="lk-icon lk-icon--shopping-cart" aria-hidden="true"></span> Products
+        </a>
+        <li class="lk-sidebar-nav__heading">System</li>
+        <a href="#" class="lk-sidebar-nav__item">
+          <span class="lk-icon lk-icon--settings" aria-hidden="true"></span> Settings
+        </a>
+      </ul>
+    </aside>
+
+    <!-- Content -->
+    <main class="lk-layout__content">
+      <div class="lk-page-title">
+        <div class="lk-page-title__text">Dashboard</div>
+      </div>
+
+      <div style="padding: 0 var(--lk-space-4) var(--lk-space-4);">
+
+        <!-- Stats: 1 col on phones, 2 on tablets, 4 on desktop — ordinary viewport breakpoints -->
+        <div class="lk-grid lk-grid--cols-1 lk-grid--cols-sm-2 lk-grid--cols-lg-4">
+          <div class="lk-card"><div class="lk-card__body"><div class="lk-stat" style="text-align: left;">
+            <div class="lk-stat__label">Revenue</div>
+            <div class="lk-stat__value" style="font-size: var(--lk-text-2xl);">$48,250</div>
+            <div class="lk-stat__delta lk-stat__delta--up">+12.5%</div>
+          </div></div></div>
+          <div class="lk-card"><div class="lk-card__body"><div class="lk-stat" style="text-align: left;">
+            <div class="lk-stat__label">Orders</div>
+            <div class="lk-stat__value" style="font-size: var(--lk-text-2xl);">384</div>
+            <div class="lk-stat__delta lk-stat__delta--up">+8.2%</div>
+          </div></div></div>
+          <div class="lk-card"><div class="lk-card__body"><div class="lk-stat" style="text-align: left;">
+            <div class="lk-stat__label">Customers</div>
+            <div class="lk-stat__value" style="font-size: var(--lk-text-2xl);">1,205</div>
+            <div class="lk-stat__delta lk-stat__delta--up">+3.1%</div>
+          </div></div></div>
+          <div class="lk-card"><div class="lk-card__body"><div class="lk-stat" style="text-align: left;">
+            <div class="lk-stat__label">Avg. Order</div>
+            <div class="lk-stat__value" style="font-size: var(--lk-text-2xl);">$125.65</div>
+            <div class="lk-stat__delta lk-stat__delta--down">-2.4%</div>
+          </div></div></div>
+        </div>
+
+        <!-- Device-aware section: what's actually different when this page is opened on a real
+             phone (no JS involved — see "How this works" below). A "simulate" toggle lets you see
+             the effect from a desktop browser too, where a real touchscreen isn't available. -->
+        <div class="lk-card" style="margin-top: var(--lk-space-4);">
+          <div class="lk-card__body">
+            <h3 class="lk-card__title" style="margin-bottom: var(--lk-space-2);">Opened on a touch device</h3>
+
+            <p class="lk-chip lk-chip--info lk-hidden-desktop" style="margin-bottom: var(--lk-space-3);">
+              You're viewing this on a touch device — buttons/inputs below are already sized up.
+            </p>
+            <p class="lk-chip lk-chip--secondary lk-hidden-touch" style="margin-bottom: var(--lk-space-3);">
+              You're viewing this with a mouse/trackpad — standard control sizing.
+            </p>
+
+            <div class="device-sim" style="margin-bottom: var(--lk-space-4);">
+              <span class="device-sim__badge" id="sim-badge">detecting…</span>
+              <button id="sim-coarse" class="lk-btn lk-btn--secondary lk-btn--sm" type="button">Simulate touch</button>
+              <button id="sim-fine" class="lk-btn lk-btn--secondary lk-btn--sm" type="button">Simulate desktop</button>
+              <button id="sim-auto" class="lk-btn lk-btn--ghost lk-btn--sm" type="button">Auto (real device)</button>
+            </div>
+
+            <div class="lk-flex" style="gap: var(--lk-space-3); align-items: flex-end; flex-wrap: wrap;">
+              <button class="lk-btn lk-btn--primary" type="button">Tap target</button>
+              <input class="lk-input" placeholder="Also resizes" aria-label="Demo input" style="max-width: 14rem;" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Table: scrolls horizontally instead of breaking layout on narrow screens -->
+        <div class="lk-card" style="margin-top: var(--lk-space-4);">
+          <div class="lk-card__body" style="overflow-x: auto;">
+            <h3 class="lk-card__title" style="margin-bottom: var(--lk-space-3);">Recent Orders</h3>
+            <table id="recent-orders" class="lk-table lk-table--striped" style="width: 100%; min-width: 28rem;">
+              <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th style="text-align: right;">Amount</th></tr></thead>
+              <tbody>
+                <tr><td>#1042</td><td>John Smith</td><td><span class="lk-badge lk-badge--positive">Delivered</span></td><td style="text-align: right;">$156.00</td></tr>
+                <tr><td>#1041</td><td>Sarah Connor</td><td><span class="lk-badge lk-badge--warning">Shipped</span></td><td style="text-align: right;">$89.50</td></tr>
+                <tr><td>#1040</td><td>Mike Ross</td><td><span class="lk-badge lk-badge--info">Processing</span></td><td style="text-align: right;">$234.00</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+<script src="../../dist/look.js"></script>
+<script>
+  // --- Mobile nav: hamburger -> lkDrawer, reusing the desktop sidebar's own markup ---
+  let drawer = null;
+  document.getElementById('menu-btn').addEventListener('click', () => {
+    if (drawer) { drawer.toggle(); return; }
+    drawer = Look.lkDrawer({
+      side: 'start',
+      size: 'sm',
+      title: 'Menu',
+      content: () => document.getElementById('sidebar-nav').cloneNode(true),
+      destroyOnClose: false, // keep the instance so re-clicking just toggles it
+    });
+  });
+
+  // --- Device simulation (lkPointer) — only needed to preview the touch-sizing effect from a
+  // desktop browser; a real phone already gets it with zero JS (see composable-pointer.html) ---
+  const simBadge = document.getElementById('sim-badge');
+  const pointer = Look.lkPointer({
+    onChange(kind) { paint(kind); },
+  });
+  function paint(kind) {
+    simBadge.textContent = kind === 'coarse' ? 'Current: touch (coarse)' : 'Current: desktop (fine)';
+  }
+  paint(pointer.kind);
+  document.getElementById('sim-coarse').onclick = () => pointer.set('coarse');
+  document.getElementById('sim-fine').onclick = () => pointer.set('fine');
+  document.getElementById('sim-auto').onclick = () => pointer.set('auto');
+
+  // lkTable sorting + lkPingBadge on the bell, same as the plain dashboard template
+  Look.lkTable('#recent-orders', { sortable: true });
+  const bellBtn = document.querySelector('.lk-bar__end .lk-btn');
+  Look.lkPingBadge(bellBtn, { count: 3, position: 'top-right' });
+</script>
+</body>
+</html>

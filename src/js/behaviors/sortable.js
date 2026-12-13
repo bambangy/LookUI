@@ -32,7 +32,7 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
 function emit(fn, ...args) {
   if (typeof fn !== 'function') return undefined;
   try { return fn(...args); } catch (err) {
-    // eslint-disable-next-line no-console
+     
     console.error('Look.lkSortable: callback threw', err);
     return undefined;
   }
@@ -784,7 +784,7 @@ export function lkSortable(container, opts = {}) {
       },
       enumerable: true,
     },
-    text: { get: () => inst.tx.get(), set: (v) => inst.tx.set(v), enumerable: true },
+    text: { get: () => inst.tx.get(), set: (v) => { inst.tx.set(v); }, enumerable: true },
   });
   comp.getOrder = () => orderOf(inst);
   comp.setOrder = setOrder;

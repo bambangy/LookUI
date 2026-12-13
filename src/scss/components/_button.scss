@@ -60,6 +60,7 @@
     &:hover:not(:disabled) {
       background-color: var(--lk-primary-dark);
     }
+
     &:active:not(:disabled) {
       filter: brightness(0.9);
     }
@@ -257,7 +258,6 @@
     border: var(--lk-border-width) solid var(--lk-border);
     border-radius: var(--lk-radius);
     box-shadow: var(--lk-shadow-md);
-
     opacity: 0;
     visibility: hidden;
     pointer-events: none;

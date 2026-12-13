@@ -39,7 +39,7 @@ let uid = 0;
 function emit(fn, ...args) {
   if (typeof fn !== 'function') return undefined;
   try { return fn(...args); } catch (err) {
-    // eslint-disable-next-line no-console
+     
     console.error('Look.lkOrg: callback threw', err);
     return undefined;
   }
@@ -154,6 +154,7 @@ export function lkOrg(target, opts = {}) {
   const nodeOfEl = new WeakMap();
   const containerOwner = new WeakMap(); // children-row element -> owning node, or null for the forest row
   let rootHead = null;
+  // eslint-disable-next-line no-unused-vars -- kept in sync with rootHead for a future fast-append path; not read yet
   let rootTail = null;
   let selected = null;
   let seq = 0;
@@ -466,6 +467,7 @@ export function lkOrg(target, opts = {}) {
     if (parent) parent.sortable = s; else forestSortable = s;
     sortables.push(s);
   }
+  // eslint-disable-next-line no-unused-vars -- mirrors parent.sortable for the root forest row; not read yet
   let forestSortable = null;
 
   // lkSortable evaluates `beforeChange` once per affected container (origin, then the
@@ -656,7 +658,7 @@ export function lkOrg(target, opts = {}) {
     if (!activeEditor) return;
     const { dialog, cleanup } = activeEditor;
     activeEditor = null;
-    if (typeof cleanup === 'function') { try { cleanup(); } catch (err) { /* ignore */ } }
+    if (typeof cleanup === 'function') { try { cleanup(); } catch { /* ignore */ } }
     if (dialog) dialog.close('cancel');
   }
 
@@ -698,13 +700,12 @@ export function lkOrg(target, opts = {}) {
     const value = mode === 'edit' ? { ...node.data } : {};
     const host = document.createElement('div');
     let customCleanup = null;
-    let customResult;
     const ctxBase = {
       node: mode === 'edit' ? node : (parentForAdd || null),
       mode,
       value,
       setValue(patch) { Object.assign(value, patch); },
-      close(result) { customResult = result; finishSave(result); },
+      close(result) { finishSave(result); },
     };
 
     const title = mode === 'add' ? tx.t('dialogAddTitle') : tx.t('dialogEditTitle');
@@ -740,7 +741,7 @@ export function lkOrg(target, opts = {}) {
         if (defaultCtl) { const result = defaultCtl.save(); if (result) finishSave(result); return false; }
         return true; // custom editor saves through ctx.close()
       },
-      onDestroy() { if (customCleanup) { try { customCleanup(); } catch (err) { /* ignore */ } } },
+      onDestroy() { if (customCleanup) { try { customCleanup(); } catch { /* ignore */ } } },
     });
     activeEditor = { dialog, cleanup: null };
     setTimeout(() => defaultCtl?.focus?.(), 60);

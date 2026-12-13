@@ -512,6 +512,7 @@ export function lkPhone(el, opts = {}) {
   function refreshTexts() {
     if (!built) return;
     dropdown.el.setAttribute('aria-label', tx.t('countryLabel'));
+    // eslint-disable-next-line no-self-assign -- re-reads through the setter to re-trigger its own refresh side effect
     dropdown.text = dropdown.text;
     dropdown.items = toItems();
     dropdown.value = country?.code ?? null;

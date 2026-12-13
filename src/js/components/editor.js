@@ -112,6 +112,7 @@ function buildAttrMap(extra) {
 const SAFE_DATA_IMAGE_RE = /^data:image\/(?:png|jpe?g|gif|webp|bmp|x-icon);base64,/;
 
 function isSafeUrl(value, { allowDataImage = false } = {}) {
+  // eslint-disable-next-line no-control-regex -- strips obfuscating control chars from e.g. "java\x00script:" before the protocol check
   const v = String(value || '').replace(/[\s\u0000-\u001f]+/g, '').toLowerCase();
   if (v.startsWith('javascript:') || v.startsWith('vbscript:')) return false;
   if (v.startsWith('data:')) return allowDataImage && SAFE_DATA_IMAGE_RE.test(v);
@@ -194,6 +195,7 @@ export function sanitizeHtml(html, options = {}) {
 function stripTags(html) {
   const tmp = document.createElement('div');
   tmp.innerHTML = String(html ?? '');
+  // eslint-disable-next-line no-irregular-whitespace -- normalizes a literal NBSP (U+00A0) to a regular space
   return (tmp.textContent || '').replace(/ /g, ' ').trim();
 }
 
@@ -374,7 +376,7 @@ export function lkEditor(el, opts = {}) {
     try {
       result = hook(name, value, ctx);
     } catch (err) {
-      // eslint-disable-next-line no-console
+       
       console.error('Look: beforeCommand threw', err);
       return false;
     }
@@ -383,7 +385,7 @@ export function lkEditor(el, opts = {}) {
       return result.then(
         (r) => (r === false ? false : dispatch(passthrough(r))),
         (err) => {
-          // eslint-disable-next-line no-console
+           
           console.error('Look: beforeCommand rejected', err);
           return false;
         },
