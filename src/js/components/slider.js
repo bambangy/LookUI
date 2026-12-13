@@ -137,7 +137,7 @@ export function lkSlider(el, opts = {}) {
   function onKeyDown(e) {
     if (isDisabled()) return;
     const big = Math.max(step, (max - min) / 10);
-    let next = null;
+    let next;
     switch (e.key) {
       case 'ArrowRight': case 'ArrowUp':   next = value + step; break;
       case 'ArrowLeft':  case 'ArrowDown': next = value - step; break;

@@ -738,7 +738,7 @@ export function lkToolbar(targetOrOpts, maybeOpts) {
     }
     function paint() {
       const v = rec.comp?.value;
-      let txt = '';
+      let txt;
       if (typeof item.format === 'function') txt = item.format(v);
       else if (Array.isArray(v)) txt = v[0] ? `${fmt(v[0])} – ${v[1] ? fmt(v[1]) : '…'}` : '';
       else txt = fmt(v);

@@ -373,7 +373,7 @@ export function lkTabs(el, opts = {}) {
     const i = enabled.indexOf(t);
     const prevKey = vertical ? 'ArrowUp' : 'ArrowLeft';
     const nextKey = vertical ? 'ArrowDown' : 'ArrowRight';
-    let target = null;
+    let target;
     if (e.key === prevKey) target = enabled[(i - 1 + enabled.length) % enabled.length];
     else if (e.key === nextKey) target = enabled[(i + 1) % enabled.length];
     else if (e.key === 'Home') target = enabled[0];
