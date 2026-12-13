@@ -153,6 +153,10 @@ export function sanitizeHtml(html, options = {}) {
     ? options.allowedAttributes
     : (tag, name) => (attrMap[tag] && attrMap[tag].has(name)) || (attrMap['*'] && attrMap['*'].has(name));
 
+  // Untrusted input is parsed here into an inert DOMParser document (never attached to the live
+  // page — no scripts run, no resources load) specifically so `walk()` below can strip every
+  // dangerous tag/attribute/URL from it before `body.innerHTML` is ever read back out. This parse
+  // is the sanitizer, not a bypass of one — it cannot itself be "sanitized first".
   let doc;
   try {
     doc = new DOMParser().parseFromString(`<!doctype html><html><body>${html}</body></html>`, 'text/html');
@@ -193,10 +197,34 @@ export function sanitizeHtml(html, options = {}) {
 // -----------------------------------------------------------------------------
 
 function stripTags(html) {
-  const tmp = document.createElement('div');
-  tmp.innerHTML = String(html ?? '');
+  // Parsed via DOMParser rather than assigned to a live element's innerHTML: a DOMParser
+  // document has no browsing context, so it never fetches resources or fires on*/onload/onerror
+  // handlers even for markup an attacker fully controls -- unlike a detached-but-connectable
+  // element, which some engines still run resource events for.
+  let doc;
+  try {
+    doc = new DOMParser().parseFromString(String(html ?? ''), 'text/html');
+  } catch {
+    return '';
+  }
   // eslint-disable-next-line no-irregular-whitespace -- normalizes a literal NBSP (U+00A0) to a regular space
-  return (tmp.textContent || '').replace(/ /g, ' ').trim();
+  return (doc.body.textContent || '').replace(/ /g, ' ').trim();
+}
+
+// Turns an HTML string into a DocumentFragment via the same inert-document DOMParser technique
+// as stripTags() above, then imports the nodes into the live document -- so inserting it into
+// `surface` is a Node append, not a second `element.innerHTML = <string>` reinterpretation of
+// text the sanitizer (or, if sanitize:false / a custom fn, the caller) already produced.
+function htmlToFragment(html) {
+  const frag = document.createDocumentFragment();
+  let doc;
+  try {
+    doc = new DOMParser().parseFromString(`<!doctype html><html><body>${html ?? ''}</body></html>`, 'text/html');
+  } catch {
+    return frag;
+  }
+  Array.from(doc.body.childNodes).forEach((n) => frag.appendChild(document.importNode(n, true)));
+  return frag;
 }
 
 function encodeEntities(s) {
@@ -206,6 +234,10 @@ function encodeEntities(s) {
 }
 
 function decodeEntities(s) {
+  // A <textarea>'s content model is "rawtext": the parser never turns anything between the tags
+  // into child elements (so e.g. a literal "<img onerror=...>" stays inert text, not a node),
+  // only HTML entities get decoded — unlike a div/span, this specific element can't be used to
+  // smuggle markup, which is exactly why it's the standard safe trick for entity-decoding.
   const ta = document.createElement('textarea');
   ta.innerHTML = String(s ?? '');
   return ta.value;
@@ -501,7 +533,7 @@ export function lkEditor(el, opts = {}) {
   function commitValue(rawHtml, source) {
     const clean = applySanitize(rawHtml);
     if (clean === lastCommitted) {
-      if (clean !== surface.innerHTML && source !== 'input') surface.innerHTML = clean;
+      if (clean !== surface.innerHTML && source !== 'input') surface.replaceChildren(htmlToFragment(clean));
       updateEmptyState();
       return;
     }
@@ -510,7 +542,9 @@ export function lkEditor(el, opts = {}) {
       // rather than trust it, so a replacement can't smuggle unsanitized HTML into the surface.
       const safe = applySanitize(v);
       lastCommitted = safe;
-      if (source !== 'input' || safe !== surface.innerHTML) surface.innerHTML = safe;
+      // Node-append (not a second `.innerHTML = <string>` reinterpretation) of markup already
+      // sanitized above.
+      if (source !== 'input' || safe !== surface.innerHTML) surface.replaceChildren(htmlToFragment(safe));
       syncNative();
       updateEmptyState();
       validation?.changed();
@@ -535,7 +569,7 @@ export function lkEditor(el, opts = {}) {
   function setValueSilent(html) {
     const clean = applySanitize(String(html ?? ''));
     lastCommitted = clean;
-    if (sourceMode) sourceTextarea.value = clean; else surface.innerHTML = clean;
+    if (sourceMode) sourceTextarea.value = clean; else surface.replaceChildren(htmlToFragment(clean));
     syncNative();
     updateEmptyState();
   }
@@ -1007,7 +1041,7 @@ export function lkEditor(el, opts = {}) {
   // Initial content
   const initialRaw = opts.value !== undefined ? String(opts.value) : (node.value || '');
   lastCommitted = applySanitize(initialRaw);
-  surface.innerHTML = lastCommitted;
+  surface.replaceChildren(htmlToFragment(lastCommitted));
   surface.dataset.placeholder = opts.placeholder ?? tx.t('placeholder');
   updateEmptyState();
   syncNative();
