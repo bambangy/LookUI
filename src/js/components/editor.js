@@ -159,11 +159,12 @@ export function sanitizeHtml(html, options = {}) {
   // is the sanitizer, not a bypass of one — it cannot itself be "sanitized first".
   let doc;
   try {
-    doc = new DOMParser().parseFromString(`<!doctype html><html><body>${html}</body></html>`, 'text/html'); // lgtm[js/xss-through-dom] lgtm[js/xss]
+    doc = new DOMParser().parseFromString('<!doctype html><html><body></body></html>', 'text/html');
   } catch {
     return '';
   }
   const body = doc.body;
+  body.textContent = html;
 
   function walk(parent) {
     Array.from(parent.childNodes).forEach((child) => {
