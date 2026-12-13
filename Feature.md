@@ -220,18 +220,18 @@ Dukungan untuk render di server (Node.js) tanpa error.
 | Isu | Rekomendasi | Status |
 |---|---|---|
 | Folder `compossables` (typo) | Rename ke `composables` | ✅ Selesai |
-| Tidak ada `tests/` | Tambah Vitest (+ Playwright) | 🟡 Vitest jalan (`npm test`, 97 test), tapi baru helper fondasi (`core`, `helpers/base`, `helpers/guard`, `helpers/dataSource`, registry, `lkDialog`, `Look.state`) — ~49 file component/composable belum ada test sama sekali. Playwright belum disentuh |
-| Tidak ada `docs/` | Pisah dari README, pakai VitePress | 🟡 `docs/` sudah ada (70 halaman HTML tangan, termasuk `interactive-cookbook.html` sebagai playground), README cuma pointer — tapi tetap statis, bukan VitePress |
+| Tidak ada `tests/` | Tambah Vitest (+ Playwright) | ✅ **Selesai (0.6.0, 2026-12-13)** — tiap factory component (30) & composable (23) + foundational helper punya smoke test (construct → interaksi inti → `destroy()` tanpa error): 319 test / 60 file. `ci.yml` jalankan `npm test` penuh sebagai gate. Ini pass smoke-test, bukan exhaustive — path dalam (drag/resize math, async load, dsb) sengaja belum. Playwright masih belum disentuh |
+| Tidak ada `docs/` | Pisah dari README, pakai VitePress | 🟡 `docs/` sudah ada (70+ halaman HTML tangan, termasuk `interactive-cookbook.html` sebagai playground), README cuma pointer — tapi tetap statis, bukan VitePress |
 | Tidak ada `CHANGELOG.md` | Pakai Conventional Commits + auto-generate | ✅ `CHANGELOG.md` ada & terawat (manual, bukan auto-generate dari commit) |
-| Tidak ada `CONTRIBUTING.md` | Wajib kalau mau open contribution | ❌ Belum ada |
+| Tidak ada `CONTRIBUTING.md` | Wajib kalau mau open contribution | ✅ **Selesai (0.6.0, 2026-12-13)** — setup, commands, PR checklist, struktur project, checklist komponen/composable baru |
 
 ### 3.2 Code Quality
 | Item | Status |
 |---|---|
-| ESLint + Prettier konsisten | ❌ Belum ada config sama sekali |
-| Type checking via JSDoc + `tsc --checkJs` | 🟡 JSDoc sudah rapat di hampir semua factory, tapi `tsc --checkJs` tidak pernah dijalankan/di-enforce |
-| Bundle size budget (mis. max 30KB gzip untuk core) | ❌ Jauh meleset — `dist/look.min.js` gzip ≈ 155KB, `look.min.css` gzip ≈ 39KB. Bukan cuma soal angka: tiap file component punya side effect top-level (`lkI18n.define(...)`), jadi satu bundle `src/js/index.js` → satu `dist/look.js`, tidak ada entry point per-komponen |
-| Tree-shakeable — pastikan export modular | ❌ Terhambat oleh isu di atas (side effects + single entry point) |
+| ESLint + Prettier konsisten | ✅ **Selesai (0.6.0, 2026-12-13)** — ESLint 9 flat config (`eslint.config.js`) + Stylelint 16 (`stylelint-config-standard-scss`, `.stylelintrc.json`); `npm run lint` (`lint:js`+`lint:css`) 0 error/0 warning, gate di `ci.yml`. (Prettier sendiri tidak dipakai — ESLint cukup mengcover formatting rules yang relevan) |
+| Type checking via JSDoc + `tsc --checkJs` | ✅ **Selesai (0.6.0, 2026-12-13)**, lewat jalur berbeda dari rencana awal — bukan `tsc --checkJs` atas JSDoc, tapi `.d.ts` tangan di `types/` (core/components/composables, cover full public API) + `tsconfig.json`/`npm run typecheck` (`tsc --noEmit`) yang memvalidasi deklarasi itu sendiri, gate di `ci.yml`. Beberapa shape nested (table column/editor config, lkOrg node record, lkTree node) sengaja dibiarkan `Record<string, any>`-style |
+| Bundle size budget (mis. max 30KB gzip untuk core) | ✅ **Selesai (0.7.0, 2026-12-13)** — budget 30KB lama memang asumsi yang jauh meleset untuk library sebesar ini (full bundle real ≈ 155KB JS / ≈40KB CSS gzip); diganti budget yang diukur nyata dan di-enforce: `dist/look.min.js` ≤ 180KB, `dist/look.min.css` ≤ 48KB, plus satu budget baru yang justru lebih penting — satu komponen (`lkButton`) yang di-tree-shake lewat `dist/esm/` harus ≤ 10KB gzip (real ≈1.2KB). Semua dicek `scripts/check-bundle-size.js` (`npm run size`), gate di `ci.yml` |
+| Tree-shakeable — pastikan export modular | ✅ **Selesai (0.7.0, 2026-12-13)** — Rollup `preserveModules` menghasilkan output kedua `dist/esm/**`, satu file ES module nyata per file `src/js/`, menduplikasi struktur source 1:1 (bundle flat `dist/look.esm.js` lama tetap ada untuk yang mengimpornya langsung). `package.json`'s `"module"` + `exports["."]["import"]` sekarang arah ke `dist/esm/index.js`, jadi bundler yang menghormati `"sideEffects": ["*.css"]` (webpack 5, Vite/Rollup, esbuild, Parcel — perilaku standar untuk dependency npm) benar-benar membuang file komponen yang tidak dipakai (termasuk `lkI18n.define()`-nya). `lkButton`/`lkModal` dipecah dari `components/index.js` ke file sendiri (`button.js`/`modal.js`) supaya granularitasnya sama seperti komponen lain |
 | Zero dependencies | ✅ Masih terjaga — `package.json` tidak punya runtime dependency |
 
 ### 3.3 Developer Experience
@@ -400,16 +400,18 @@ Kalau Anda ingin **semua kode tetap bisa dilihat publik** tapi tetap monetisasi:
 
 ### Milestone versi menuju `v1.0.0`
 
-Sejak batch fitur 0.4 ini sudah lengkap dan lolos `npm test` + `npm run build` + `npm run test:smoke`, sisa jalan ke
+Sejak batch fitur 0.4 lengkap dan lolos `npm test` + `npm run build` + `npm run test:smoke`, sisa jalan ke
 1.0 bukan lagi soal fitur — murni soal menutup checklist §0/§3 satu per satu. Tiap versi di bawah = satu tema, supaya
 tiap rilis tetap bisa dipakai (dogfooding) sambil checklist jalan, bukan menunggu semuanya kelar sekaligus.
+`v0.5.0` dan `v0.6.0` sudah rilis dan live di npm (2026-12-13); `v0.7.0` sudah selesai di `main` (belum di-`npm publish`).
+Sisa gate ke `v1.0.0` adalah `v0.8.0`–`v0.9.0` di bawah.
 
 | Versi | Tema | Scope keluar dari §3 | "Selesai" kalau |
 |---|---|---|---|
-| **`v0.4.0`** (sekarang) | Rilis fitur | Commit batch 148 file, bump versi, tanggal-kan `CHANGELOG.md`, publish | `npm test`/`build`/`test:smoke` hijau (✅ sudah), rilis live di npm |
-| **`v0.5.0`** | Test coverage | 3.1 (`tests/` penuh) | Setiap komponen (26) & composable (23) punya minimal 1 test: construct → interaksi dasar → `destroy()` tanpa error. `ci.yml` jalankan `npm test` sebagai gate (bukan cuma `build`+`test:smoke`) |
-| **`v0.6.0`** | Tooling & types | 3.2 (ESLint/Prettier/Stylelint, type checking), 3.1 (`CONTRIBUTING.md`) | ESLint + Stylelint terpasang & lolos di seluruh repo; `.d.ts` untuk public API; `CONTRIBUTING.md` ada |
-| **`v0.7.0`** | Bundle architecture | 3.2 (bundle size budget, tree-shakeable) | Side effect top-level (`lkI18n.define()` dkk) tidak lagi memaksa seluruh bundle ikut; budget gzip baru ditentukan berdasarkan ukuran nyata lalu di-enforce di CI (bukan asumsi lama 30KB yang sudah jauh meleset) |
+| **`v0.4.0`** | Rilis fitur | Commit batch 148 file, bump versi, tanggal-kan `CHANGELOG.md`, publish | ✅ **Selesai** — `npm test`/`build`/`test:smoke` hijau, rilis live di npm |
+| **`v0.5.0`** | Test coverage | 3.1 (`tests/` penuh) | ✅ **Selesai (2026-12-13)** — setiap komponen (26 saat itu) & composable (23) punya minimal 1 test: construct → interaksi dasar → `destroy()` tanpa error. `ci.yml` jalankan `npm test` sebagai gate (bukan cuma `build`+`test:smoke`) |
+| **`v0.6.0`** (live di npm) | Tooling & types | 3.2 (ESLint/Prettier/Stylelint, type checking), 3.1 (`CONTRIBUTING.md`) | ✅ **Selesai (2026-12-13)** — ESLint + Stylelint terpasang & lolos di seluruh repo; `.d.ts` untuk public API + `tsc --noEmit` gate; `CONTRIBUTING.md` ada; `package.json`/npm/`main` sinkron di `0.6.0`, tidak ada drift |
+| **`v0.7.0`** (di `main`, belum rilis npm) | Bundle architecture | 3.2 (bundle size budget, tree-shakeable) | ✅ **Selesai (2026-12-13)** — `dist/esm/` (Rollup `preserveModules`) jadi entry tree-shakeable (`"module"`/`exports["."]["import"]`); side effect top-level (`lkI18n.define()` dkk) tidak lagi memaksa seluruh bundle ikut untuk bundler yang menghormati `sideEffects`; budget gzip nyata (full bundle + satu komponen ter-tree-shake) di-enforce di CI lewat `npm run size` |
 | **`v0.8.0`** | Aksesibilitas & docs hygiene | §0 (audit aksesibilitas), 3.3 (playground, migration guide — sudah ada, dirapikan) | Audit a11y selesai untuk dialog/popup/semua komponen interaktif, temuan diperbaiki; `docs/interactive-cookbook.html` eksplisit jadi playground |
 | **`v0.9.0` (release candidate)** | Proof + stabilisasi | Fase 2 lama: F-04 (contoh integrasi MVC nyata) | Minimal satu contoh app .NET MVC (atau PHP) nyata terbukti bekerja; re-audit konsistensi API (3.4) setelah semua perubahan 0.5–0.8; tag `v1.0.0-rc.1` kalau tidak ada regresi |
 | **`v1.0.0`** | Stable | — | Semua item §0 tercentang; tidak ada drift published vs current |

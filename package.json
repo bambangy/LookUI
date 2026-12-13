@@ -1,6 +1,6 @@
 {
   "name": "@lookui/core",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "A no-frills JavaScript & CSS library for UI components. Imperative, predictable, and MVC-friendly.",
   "author": {
     "name": "Bambang Yudhotomo",
@@ -15,7 +15,7 @@
     "url": "https://github.com/bambangy/LookUI/issues"
   },
   "main": "dist/look.cjs",
-  "module": "dist/look.esm.js",
+  "module": "dist/esm/index.js",
   "types": "types/index.d.ts",
   "style": "dist/look.css",
   "unpkg": "dist/look.min.js",
@@ -23,9 +23,9 @@
   "exports": {
     ".": {
       "types": "./types/index.d.ts",
-      "import": "./dist/look.esm.js",
+      "import": "./dist/esm/index.js",
       "require": "./dist/look.cjs",
-      "default": "./dist/look.esm.js"
+      "default": "./dist/esm/index.js"
     },
     "./look.css": "./dist/look.css",
     "./look.min.css": "./dist/look.min.css",
@@ -56,7 +56,8 @@
     "lint:css": "stylelint \"src/scss/**/*.scss\"",
     "lint": "npm run lint:js && npm run lint:css",
     "typecheck": "tsc --noEmit",
-    "prepublishOnly": "npm run build && npm run test && npm run test:smoke"
+    "size": "node scripts/check-bundle-size.js",
+    "prepublishOnly": "npm run build && npm run test && npm run test:smoke && npm run size"
   },
   "keywords": [
     "ui",

@@ -7,6 +7,30 @@ Documentation: https://bambangy.github.io/LookUI/docs/
 
 ## [Unreleased]
 
+## [0.7.0] — 2026-12-13
+
+### Added
+
+- Tree-shakeable `dist/esm/` build: a new Rollup output (`preserveModules: true`) emits one real ES
+  module per `src/js/` source file, mirroring the source tree 1:1, alongside the existing single-file
+  `dist/look.esm.js` (unchanged). `package.json`'s `"module"` field and `exports["."]["import"]` now
+  point at `dist/esm/index.js`, so a bundler that honors this package's `"sideEffects": ["*.css"]`
+  declaration (webpack 5, Vite/Rollup, esbuild, Parcel — standard behavior for npm dependencies)
+  drops an unused component's file, including its module-top-level `lkI18n.define()` call, instead of
+  pulling in the whole library for one import.
+- `scripts/check-bundle-size.js` (`npm run size`, gated in `ci.yml`): enforces a real, measured gzip
+  budget — `dist/look.min.js` ≤ 180KB and `dist/look.min.css` ≤ 48KB (measured ≈155KB/≈40KB at the
+  time this was set; replaces the old unmeasured "30KB" assumption), plus a synthetic single-component
+  import (`lkButton` via `dist/esm/`) built+minified the same way a real consumer's bundler would,
+  asserting it stays ≤ 10KB gzip (measured ≈1.2KB) — the actual proof that tree-shaking works, not
+  just a stated intent.
+
+### Internal
+
+- `lkButton`/`lkModal` split out of `src/js/components/index.js` into their own files
+  (`button.js`/`modal.js`), matching every other component's one-file-per-factory layout, so the
+  preserveModules build can tree-shake them independently.
+
 ## [0.6.0] — 2026-12-13
 
 ### Added
