@@ -7,6 +7,18 @@ Documentation: https://bambangy.github.io/LookUI/docs/
 
 ## [Unreleased]
 
+### Security
+
+- `lkEditor`: `commitValue()`/`setValueSilent()`/the initial-content path re-inserted already-sanitized
+  HTML into the live `surface` via `.innerHTML = <string>`, re-parsing that string through the live,
+  attached DOM a second time. Switched to building a `DocumentFragment` from an inert `DOMParser`
+  document (`htmlToFragment()`) and `surface.replaceChildren(...)` instead, so sanitized markup is
+  Node-appended rather than string-reinterpreted-as-HTML in the live document a second time.
+- `stripTags()` used to extract text via a detached `<div>`'s `.innerHTML`, which some engines still
+  run resource-load handlers (`onerror`/`onload`) for even on an unattached element. Switched to the
+  same inert-`DOMParser` technique `sanitizeHtml()` already used, which has no browsing context and
+  never fetches resources or fires those handlers.
+
 ## [0.7.0] — 2026-12-13
 
 ### Security
