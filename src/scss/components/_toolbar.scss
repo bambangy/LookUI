@@ -307,41 +307,41 @@ $_btn-color: var(--lk-text-muted);
     border-color: var(--lk-primary-dark);
 
     .lk-toolbar__btn {
-      color: rgba(255, 255, 255, 0.85);
+      color: rgb(255, 255, 255, 0.85);
 
       &:hover:not(:disabled) {
-        background: rgba(255, 255, 255, 0.15);
+        background: rgb(255, 255, 255, 0.15);
         border-color: transparent;
         color: #fff;
       }
 
       &--active {
-        background: rgba(255, 255, 255, 0.25);
-        border-color: rgba(255, 255, 255, 0.5);
+        background: rgb(255, 255, 255, 0.25);
+        border-color: rgb(255, 255, 255, 0.5);
         color: #fff;
       }
     }
 
     .lk-toolbar__group {
-      border-color: rgba(255, 255, 255, 0.3);
+      border-color: rgb(255, 255, 255, 0.3);
 
       .lk-toolbar__btn {
-        border-right-color: rgba(255, 255, 255, 0.25);
+        border-right-color: rgb(255, 255, 255, 0.25);
       }
     }
 
     .lk-toolbar__separator {
-      background: rgba(255, 255, 255, 0.3);
+      background: rgb(255, 255, 255, 0.3);
     }
 
     .lk-toolbar__text,
     .lk-toolbar__check {
-      color: rgba(255, 255, 255, 0.85);
+      color: rgb(255, 255, 255, 0.85);
     }
 
     // Tonal chips would vanish on the colored bar
     .lk-chip:not(.lk-chip--filled):not(.lk-chip--outline) {
-      background: rgba(255, 255, 255, 0.18);
+      background: rgb(255, 255, 255, 0.18);
       color: #fff;
     }
   }
@@ -351,40 +351,40 @@ $_btn-color: var(--lk-text-muted);
     border-color: transparent;
 
     .lk-toolbar__btn {
-      color: rgba(255, 255, 255, 0.75);
+      color: rgb(255, 255, 255, 0.75);
 
       &:hover:not(:disabled) {
-        background: rgba(255, 255, 255, 0.12);
+        background: rgb(255, 255, 255, 0.12);
         border-color: transparent;
         color: #fff;
       }
 
       &--active {
-        background: rgba(255, 255, 255, 0.2);
-        border-color: rgba(255, 255, 255, 0.4);
+        background: rgb(255, 255, 255, 0.2);
+        border-color: rgb(255, 255, 255, 0.4);
         color: #fff;
       }
     }
 
     .lk-toolbar__group {
-      border-color: rgba(255, 255, 255, 0.2);
+      border-color: rgb(255, 255, 255, 0.2);
 
       .lk-toolbar__btn {
-        border-right-color: rgba(255, 255, 255, 0.15);
+        border-right-color: rgb(255, 255, 255, 0.15);
       }
     }
 
     .lk-toolbar__separator {
-      background: rgba(255, 255, 255, 0.2);
+      background: rgb(255, 255, 255, 0.2);
     }
 
     .lk-toolbar__text,
     .lk-toolbar__check {
-      color: rgba(255, 255, 255, 0.75);
+      color: rgb(255, 255, 255, 0.75);
     }
 
     .lk-chip:not(.lk-chip--filled):not(.lk-chip--outline) {
-      background: rgba(255, 255, 255, 0.15);
+      background: rgb(255, 255, 255, 0.15);
       color: #fff;
     }
   }
